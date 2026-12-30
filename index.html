@@ -28,15 +28,27 @@ button:disabled{opacity:.5;cursor:default}
 .hero h1{font-size:clamp(64px,19vw,104px);line-height:.95;text-shadow:0 3px 18px rgba(22,3,10,.7)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 8px;border-bottom:1px solid var(--line)}.top h1{font-size:34px}
 .stage{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px 0 0}
-.card{border-radius:10px;overflow:hidden;display:flex;flex-direction:column;text-align:left;background:var(--c);color:var(--t);box-shadow:0 10px 24px rgba(10,0,4,.5)}
-.card.m{--c:var(--blue);--t:#fff;--g:#86a6ff}.card.f{--c:var(--pink);--t:#26060f;--g:#ffd2e2}.card.any{--c:#fff;--t:#26060f}
-.ph{flex:1;min-height:120px;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,var(--g),var(--c) 72%);overflow:hidden;position:relative}
-.ph span{font:400 84px/1 "League Gothic","Arial Narrow",Impact,sans-serif;opacity:.92}
+.card{--gold:#f1cd7c;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:left;color:#fff;background:var(--d);border:2px solid var(--gold);box-shadow:0 0 0 4px var(--d),0 14px 28px rgba(10,0,4,.6);position:relative}
+.card.m{--c:#2c5be0;--g:#8fb0ff;--d:#0f2466}.card.f{--c:#e5588f;--g:#ffc4da;--d:#6b1240}.card.any{--c:#8d8390;--g:#fff;--d:#2b1a24}
+.ph{flex:1;min-height:120px;display:grid;place-items:center;background:radial-gradient(ellipse 60% 75% at 50% 45%,var(--g),var(--c) 55%,var(--d) 105%);overflow:hidden;position:relative}
+.ph>span{font:400 84px/1 "League Gothic","Arial Narrow",Impact,sans-serif;text-shadow:0 3px 10px rgba(10,0,20,.5)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.cap{padding:9px 11px 11px;display:grid;gap:7px}.cap b{font:400 26px/1 "League Gothic","Arial Narrow",Impact,sans-serif}
+.drape{position:absolute;inset:0;width:100%;height:100%}
+.cap{padding:14px 11px 11px;display:grid;gap:7px;position:relative;background:linear-gradient(var(--d),rgba(0,0,0,.35)),var(--d);flex:none}
+.duo.play .cap{flex:1;align-content:start}
+.cap::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;background:radial-gradient(circle at 6px 5px,#fff3cf 0 2.6px,var(--gold) 3.2px 3.8px,transparent 4.4px) 0 0/12px 10px repeat-x,linear-gradient(transparent 2px,var(--d) 2px 8px,transparent 8px)}
+.cap b{font:400 27px/1 "League Gothic","Arial Narrow",Impact,sans-serif;color:#fff}
 .card ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.35;font-weight:500}.card li+li{margin-top:3px}
+.back{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(0,0,0,.45) 100%),repeating-conic-gradient(from 0deg at 50% 50%,var(--c) 0 7.5deg,var(--d) 7.5deg 15deg)}
+.back::after{content:"";position:absolute;inset:7px;border:1.5px solid var(--gold);border-radius:8px;pointer-events:none}
+.back svg{width:min(56%,96px);display:block}
+.back>b{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:var(--d);border:1.5px solid var(--gold);border-radius:4px;padding:5px 14px 4px;font:400 24px/1 "League Gothic","Arial Narrow",Impact,sans-serif;white-space:nowrap}
+.card.back button{position:absolute;top:14px;right:14px;z-index:1;background:var(--d)}
+.choose{padding:20px 16px;gap:10px;justify-content:center;text-align:center}.choose>span{font-weight:700}
+.card.choose button{width:100%;min-height:52px;font-size:18px;color:#fff;border:1.5px solid var(--gold);background:#0f2466}.card.choose button:last-child{background:#6b1240}
+.reveal .card{animation:flip .55s cubic-bezier(.2,.7,.3,1) both}.reveal .card:last-child{animation-delay:.14s}@keyframes flip{from{transform:perspective(700px) rotateY(88deg) scale(.94)}}
 .stage .card{width:min(33vw,168px);height:min(47vw,240px)}
-.stage .ph span{font-size:68px}.stage .cap b{font-size:23px;overflow-wrap:anywhere}
+.stage .ph span{font-size:68px}.stage .back>b{font-size:21px;bottom:16px;padding:4px 11px 3px}.stage .back svg{margin-bottom:26px}
 .dice{display:flex;flex-direction:column;gap:14px}
 .die{width:58px;height:58px;border-radius:13px;background:linear-gradient(145deg,#fff,#d9ced2);display:grid;place-items:center;box-shadow:inset -3px -4px 7px rgba(60,10,25,.28),inset 2px 2px 3px #fff,0 8px 14px rgba(10,0,4,.55)}
 .die i{width:29px;height:29px;border-radius:50%;box-shadow:inset 0 3px 5px rgba(20,0,10,.45),0 1px 0 #fff}
@@ -57,8 +69,8 @@ input[type=file]{padding:10px}
 </style>
 <main id="app"><div class="hero"><h1>Link-em</h1></div></main>
 <style>
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.duo .ph{height:170px;flex:none}.play .ph{height:112px;min-height:0}.play .ph span{font-size:62px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:4px;margin-top:14px}
+.duo .back,.duo .choose{height:224px}.play .ph{height:128px;min-height:0;flex:none}.play .ph span{font-size:62px}
 .card button{min-height:44px;padding:4px 10px;font-size:15px;background:transparent;border-color:currentColor;color:inherit}.card select{min-width:0}
 .clock{font:400 52px/1 "League Gothic","Arial Narrow",Impact,sans-serif;font-variant-numeric:tabular-nums}.clock.low{color:var(--red)}
 .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
@@ -912,14 +924,20 @@ let G=null, scr='home', tick=0, L=null; // G: the round, L: the live room
 const cmp=(x,y)=>(y.ok-x.ok)||(x.links-y.links)||(x.secs-y.secs);
 
 /* ---------- art ---------- */
-const face=n=>{info(n);const i=INFO[n]?.img;return`<div class="ph" data-n="${esc(n)}">${i?`<img src="https://image.tmdb.org/t/p/w500${i}" alt="${esc(n)}">`:`<span aria-hidden="true">${n.replace(/ Jr\.$/,'').split(' ').map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('')}</span>`}</div>`};
+const face=n=>{info(n);const i=INFO[n]?.img;return`<div class="ph" data-n="${esc(n)}">${i?`<img src="https://image.tmdb.org/t/p/w500${i}" alt="${esc(n)}">`:`<span aria-hidden="true">${n.replace(/ Jr\.$/,'').split(' ').map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('')}</span>`}${DRAPE}</div>`};
+const DRAPE=(()=>{let a='';const fold=(x,w,c)=>`<path d="M${x} 0h${w}Q${x+w+1} 62 ${x+w*.55} 100H${x}Z" fill="${c}"/>`;for(const flip of['','translate(100) scale(-1 1)'])a+=`<g transform="${flip}">${fold(0,15,'#5e0a1f')+fold(0,11,'#a3183a')+fold(0,7.5,'#74102a')+fold(0,4,'#b8264a')}</g>`;
+  for(let i=0;i<5;i++)a+=`<path d="M${i*20} 0h20v7q-10 13 -20 0Z" fill="${i%2?'#8c1533':'#a81c40'}"/><path d="M${i*20} 7q10 13 20 0" fill="none" stroke="#f1cd7c" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  return`<svg class="drape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${a}</svg>`})();
+const STAR='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#1d0510" stroke="#f1cd7c" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="none" stroke="#f1cd7c" stroke-width="1.5" stroke-dasharray="1 5.2" stroke-linecap="round"/><path d="M50 17l9.4 21.6 23.4 2.1-17.7 15.5 5.3 22.9L50 67z" fill="#f1cd7c"/><path d="M50 17l-9.4 21.6-23.4 2.1 17.7 15.5-5.3 22.9L50 67z" fill="#ffe9b4"/></svg>';
 const card=(n,i,extra='')=>`<div class="card ${isF(n)?'f':'m'}">${face(n)}<div class="cap"><b>${esc(n)}</b>${extra}</div></div>`;
+// Face-down card: shows only blue or pink until the clock starts
+const down=(f,extra='')=>`<div class="card back ${f==='pink'?'f':'m'}">${STAR}<b>${f==='pink'?'Actress':'Actor'}</b>${extra}</div>`;
+const hid=n=>{info(n);return down(isF(n)?'pink':'blue')};
 const die=f=>`<div class="die ${f}" role="img" aria-label="${f} die"><i></i></div>`;
 const chainHTML=(a,c)=>{let p=a;return`<ol class="chain">${c.map(l=>{const h=`<li>${esc(p)} and ${esc(l.p)}<br><b>${esc(l.m)}</b></li>`;p=l.p;return h}).join('')}</ol>`};
 const bar=t=>`<div class="top"><h1>${esc(t)}</h1><button class="quiet" data-do="home">Menu</button></div>`;
 const IC={live:'M8 8h9v24H8zM23 8h9v24h-9zM11 28h3M26 28h3M17 16h6M17 22h6',any:'M7 10h26v23H7zM7 17h26M14 6v7M26 6v7M15 25l4 4 7-7',room:'M12 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM28 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM4 32c0-10 16-10 16 0M20 32c0-10 16-10 16 0'};
 const mb=(k,t,d)=>`<button data-do="menu" data-v="${k}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${IC[k]}"/></svg><span><b>${t}</b><span>${d}</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>`;
-let heroes=[pick(ACTORS),pick(ACTRESSES)];
 
 /* ---------- menus ---------- */
 const MENU={
@@ -947,11 +965,11 @@ const sel=(id,lab,opts,v)=>`<label>${lab}<select id="${id}" data-rule="${id}">${
 const popRules=()=>pop('House rules',
  sel('secs','Timer',[[60,'1 minute'],[120,'2 minutes'],[180,'3 minutes'],[300,'5 minutes']],rules.secs)+
  sel('hint','Looking at a card\u2019s four hints',[['free','Free'],['time','Adds 15 seconds'],['link','Adds 1 movie']],rules.hint)+
- sel('blank','When a die lands blank',[['you','The roller chooses the star'],['rival','A rival chooses the star'],['any','The deck decides']],rules.blank)+
+ sel('blank','When a die lands blank',[['you','The roller picks actor or actress'],['rival','A rival picks actor or actress'],['any','The deck decides']],rules.blank)+
  sel('deck','Movie deck',DECKS.map((d,i)=>[i,d]),rules.deck)+
  sel('par','Show par (what an average fan needs)',[[true,'Yes'],[false,'No']],rules.par)+
  `<p class="mute">Daily link always uses 3 minutes, 15-second hints and all years, so scores compare.</p><button class="go" data-do="close">Done</button>`);
-const popHow=()=>pop('How to play',`<p>Two dice pick two stars: blue flips an actor, pink an actress, blank is a choice.</p><p>Connect them through shared movies before time runs out. Nicole Kidman was in <b>Days of Thunder</b> with Cary Elwes, and he was in <b>The Princess Bride</b> with Robin Wright. That is two movies.</p><p>Fewest movies wins. Time breaks a tie.</p><p><b>Par</b> is the number of movies an average fan would need for that pair, estimated from how well connected the two stars are. It is never the shortest possible, so you can always beat it.</p><p class="mute">This version knows ${MOV.length} movies and ${PEOPLE.length} people, with main casts only. If you name something it lacks, TMDB checks it and the clock pauses. In Same room games the table can also overrule it.</p><button class="go" data-do="close">Got it</button>`);
+const popHow=()=>pop('How to play',`<p>Two dice pick two stars: blue is an actor, pink an actress, and blank lets you pick which. The names stay hidden until the clock starts.</p><p>Connect them through shared movies before time runs out. Nicole Kidman was in <b>Days of Thunder</b> with Cary Elwes, and he was in <b>The Princess Bride</b> with Robin Wright. That is two movies.</p><p>Fewest movies wins. Time breaks a tie.</p><p><b>Par</b> is the number of movies an average fan would need for that pair, estimated from how well connected the two stars are. It is never the shortest possible, so you can always beat it.</p><p class="mute">This version knows ${MOV.length} movies and ${PEOPLE.length} people, with main casts only. If you name something it lacks, TMDB checks it and the clock pauses. In Same room games the table can also overrule it.</p><button class="go" data-do="close">Got it</button>`);
 const starSel=(id,v)=>`<select id="${id}" aria-label="Choose a star"><option value="">Choose a star</option><optgroup label="Actors">${ACTORS.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</optgroup><optgroup label="Actresses">${ACTRESSES.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</optgroup></select>`;
 
 function option(v){
@@ -969,9 +987,11 @@ function popDb(note=''){pop('Movie database',`<p>${window.TMDB_KEY?'TMDB is conn
 /* ---------- rounds ---------- */
 function ready(g){G={turn:0,scores:{},faces:null,...g};setPar();go(G.players.length>1?'hand':'ready')}
 const setPar=()=>{G.low=best(...G.pair,G.rules.deck);G.par=G.low?parOf(...G.pair,G.rules.deck):0};
-function newRoll(g){const faces=rollFaces();G={turn:0,scores:{},...g,faces,pair:null,fix:[null,null]};
-  const base=draw(faces,g.rules.deck);G.pair=base;G.need=faces.map(f=>f==='blank'&&(g.rules.blank==='you'||g.rules.blank==='rival'&&g.players.length>1));go('roll')}
-function play(){const[a]=G.pair;G.chain=[];G.at=a;G.hint=[0,0];G.t0=Date.now();G.hold=0;G.done=false;go('play');$('#mv')?.focus()}
+function newRoll(g){const faces=rollFaces(),b=g.rules.blank;G={turn:0,scores:{},...g,faces,pair:null,par:0,low:null};
+  G.need=faces.map(f=>f==='blank'&&(b==='you'||b==='rival'&&g.players.length>1));
+  G.pick=faces.map((f,i)=>G.need[i]?null:f==='blank'?pick(['blue','pink']):f);deal();go('roll')}
+function deal(){if(G.pick.includes(null))return;G.pair=draw(G.pick,G.rules.deck);setPar();G.pair.forEach(info)}
+function play(){const[a]=G.pair;G.chain=[];G.at=a;G.hint=[0,0];G.t0=Date.now();G.hold=0;G.done=false;G.fresh=true;go('play');G.fresh=false;$('#mv')?.focus()}
 const used=()=>((G.hold||Date.now())-G.t0)/1000;
 function finish(ok){
   if(G.done)return;G.done=true;const h=G.hint[0]+G.hint[1],hr=G.rules.hint,pen={l:hr==='link'?h:0,s:hr==='time'?h*15:0};
@@ -1091,15 +1111,14 @@ function rivals(){const e=$('#rivals');if(!e||!L?.room)return;const hid=L.room.m
 
 /* ---------- screens ---------- */
 const V={
- home:()=>`<div class="hero"><h1>Link-em</h1><div class="stage">${card(heroes[0])}<div class="dice">${die('blue')}${die('pink')}</div>${card(heroes[1])}</div></div>
+ home:()=>`<div class="hero"><h1>Link-em</h1><div class="stage">${down('blue')}<div class="dice">${die('blue')}${die('pink')}</div>${down('pink')}</div></div>
  <button class="go" data-do="solo">Roll the dice</button><div class="menu">${mb('live','Live multiplayer','Race friends on their own phones')}${mb('any','Play anytime','Daily link, challenges and ghosts')}${mb('room','Same room','Pass n play, or use your real cards')}</div><div class="row" style="margin-top:16px"><button data-do="rules">House rules</button><button data-do="how">How to play</button><button data-do="db">Movie database</button></div><p class="mute" style="margin-top:16px;font-size:13px">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`,
- roll:()=>{const who=G.rules.blank==='rival'&&G.players.length>1?'A rival chooses this star':'You choose this star';
-  return`${bar('The roll')}<div class="stage ${G.fix.some(Boolean)?'':'roll'}"><div class="dice" style="flex-direction:row">${G.faces.map(die).join('')}</div></div><div class="duo">${[0,1].map(i=>G.need[i]&&!G.fix[i]?`<div class="card any"><div class="cap"><b>Blank</b><label>${who}${starSel('pick'+i)}</label></div></div>`:card(G.fix[i]||G.pair[i],i)).join('')}</div><div class="panel">${[0,1].some(i=>G.need[i]&&!G.fix[i])?'':parBox(parOf(...[0,1].map(i=>G.fix[i]||G.pair[i]),G.rules.deck))}<p class="msg" id="msg"></p><button class="go" data-do="lock" ${[0,1].some(i=>G.need[i]&&!G.fix[i])?'disabled':''}>${G.players.length>1?'Lock in this pair':'Start the '+mmss(G.rules.secs)+' clock'}</button><button data-do="reroll">Roll again</button></div>`},
- ready:()=>`${bar(G.mode==='daily'?'Daily link':G.mode==='ghost'?'Ghost match':G.mode==='challenge'?'Challenge':'Ready')}<div class="duo">${G.pair.map(card).join('')}</div><div class="panel">${G.ghost?`<p>${esc(G.ghost.name)}: ${G.ghost.ok?`${films(G.ghost.links)} in ${mmss(G.ghost.secs)}`:'ran out of time'}. Beat that.</p>`:''}${parBox(G.par)}<button class="go" data-do="play">Start the ${mmss(G.rules.secs)} clock</button></div>`,
- hand:()=>`${bar('Pass the phone')}<div class="panel"><h2>${esc(G.players[G.turn].name)}, you are up</h2>${parBox(G.par)}<p>Everyone else look away. The clock starts when you tap.</p><button class="go" data-do="play">Start the ${mmss(G.rules.secs)} clock</button></div>`,
- count:()=>`${bar('Room '+L.code)}<div class="duo">${G.pair.map(card).join('')}</div><div class="panel" style="text-align:center">${parBox(G.par)}<p class="big" id="cd" style="font-size:90px">3</p></div>`,
+ roll:()=>`${bar('The roll')}<div class="stage ${G.pick.some((p,i)=>p&&G.need[i])?'':'roll'}"><div class="dice" style="flex-direction:row">${G.faces.map(die).join('')}</div></div><div class="duo">${G.pick.map((p,i)=>p?down(p,G.need[i]?`<button data-do="side" data-v="${i}">Change</button>`:''):`<div class="card any choose"><span>${G.rules.blank==='rival'&&G.players.length>1?'Blank. A rival picks:':'Blank. You pick:'}</span><button data-do="side" data-v="${i}blue">Actor</button><button data-do="side" data-v="${i}pink">Actress</button></div>`).join('')}</div><div class="panel">${G.pair?parBox(G.par):''}<button class="go" data-do="lock" ${G.pair?'':'disabled'}>${G.players.length>1?'Lock in this roll':'Start the '+mmss(G.rules.secs)+' clock'}</button><p class="mute">The stars are revealed when the clock starts.</p><button data-do="reroll">Roll again</button></div>`,
+ ready:()=>`${bar(G.mode==='daily'?'Daily link':G.mode==='ghost'?'Ghost match':G.mode==='challenge'?'Challenge':'Ready')}<div class="duo">${G.pair.map(G.mode==='table'?card:hid).join('')}</div><div class="panel">${G.ghost?`<p>${esc(G.ghost.name)}: ${G.ghost.ok?`${films(G.ghost.links)} in ${mmss(G.ghost.secs)}`:'ran out of time'}. Beat that.</p>`:''}${parBox(G.par)}<button class="go" data-do="play">Start the ${mmss(G.rules.secs)} clock</button></div>`,
+ hand:()=>`${bar('Pass the phone')}<div class="duo">${G.pair.map(hid).join('')}</div><div class="panel"><h2>${esc(G.players[G.turn].name)}, you are up</h2>${parBox(G.par)}<p>Everyone else look away. The clock starts when you tap.</p><button class="go" data-do="play">Start the ${mmss(G.rules.secs)} clock</button></div>`,
+ count:()=>`${bar('Room '+L.code)}<div class="duo">${G.pair.map(hid).join('')}</div><div class="panel" style="text-align:center">${parBox(G.par)}<p class="big" id="cd" style="font-size:90px">3</p></div>`,
  play:()=>`<div class="top"><div class="clock" id="clock">${mmss(G.rules.secs)}</div><div>${G.rules.par&&G.par?`<b>Par ${G.par}</b> &nbsp;`:''}<b>${films(G.chain.length)}</b></div><button class="quiet" data-do="quit">Give up</button></div><div class="bar"><i id="left"></i></div>
- <div class="duo play">${G.pair.map((n,i)=>card(n,i,G.hint[i]?`<ul>${hints(n,G.rules.deck).map(m=>`<li>${esc(m.t)}</li>`).join('')}</ul>`:`<button data-do="hint" data-v="${i}">Hints${G.rules.hint==='time'?' (+15 s)':G.rules.hint==='link'?' (+1 movie)':''}</button>`)).join('')}</div>
+ <div class="duo play ${G.fresh?'reveal':''}">${G.pair.map((n,i)=>card(n,i,G.hint[i]?`<ul>${hints(n,G.rules.deck).map(m=>`<li>${esc(m.t)}</li>`).join('')}</ul>`:`<button data-do="hint" data-v="${i}">Hints${G.rules.hint==='time'?' (+15 s)':G.rules.hint==='link'?' (+1 movie)':''}</button>`)).join('')}</div>
  <form class="panel" id="form"><h3>${esc(G.at)} was in</h3><label>Movie<input id="mv" autocomplete="off" enterkeyhint="next"></label><div class="sug" id="s1"></div><label>With<input id="co" autocomplete="off" enterkeyhint="go"></label><div class="sug" id="s2"></div><p class="msg" id="msg" role="status"></p><button type="button" id="house" data-do="house" hidden>The table allows it</button><button class="go">Link em</button>${G.chain.length?`${chainHTML(G.pair[0],G.chain)}<button type="button" data-do="undo">Undo last link</button>`:''}</form>
  ${G.mode==='live'?`<div class="panel"><table><tbody id="rivals"></tbody></table></div>`:G.ghost?`<div class="panel"><p id="gh"></p></div>`:''}`,
  result:()=>{const rows=[...G.players.map(p=>({name:p.name,...p.run})),...(G.ghost?[G.ghost]:[])].sort(cmp),top=rows[0],solo=rows.length===1,r=G.players[0].run,par=G.par;
@@ -1131,7 +1150,8 @@ const D={
  table(){const a=$('#t0').value,b=$('#t1').value;if(!a||!b||a===b){$('#cm').textContent='Choose two different stars.';return}dlg.close();ready({mode:'table',pair:[a,b],rules:{...rules},players:[{name:'You'}]})},
  again(){const p=G.players.map(x=>({name:x.name}));p.push(p.shift());newRoll({mode:'pass',rules:G.rules,players:p,scores:G.scores})},
  reroll(){newRoll({mode:G.mode,rules:G.rules,players:G.players,scores:G.scores})},
- lock(){G.pair=[0,1].map(i=>G.fix[i]||G.pair[i]);setPar();if(!G.low||G.pair[0]===G.pair[1]){$('#msg').textContent='Those two do not connect in this deck. Roll again.';return}G.players.length>1?go('hand'):play()},
+ side(v){G.pick[v[0]]=v.slice(1)||null;G.pair=null;deal();go('roll')},
+ lock(){G.players.length>1?go('hand'):play()},
  play,hint(v){const a=$('#mv').value,b=$('#co').value;G.hint[v]=1;go('play');$('#mv').value=a;$('#co').value=b},undo(){G.chain.pop();G.at=G.chain.at(-1)?.p||G.pair[0];if(G.mode==='live')push();go('play')},
  quit(){finish(false)},house(){tryLink(true)},
  host(v){enter(Array.from({length:4},()=>pick([...'ABCDEFGHJKLMNPQRSTUVWXYZ'])).join(''),v)},join(){const c=$('#rc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('#cm').textContent='Room codes are four letters.';return}enter(c)},
@@ -1142,9 +1162,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(
   const b=e.target.closest('[data-do]');if(b)D[b.dataset.do](b.dataset.v,b)});
 $('#dx').addEventListener('click',()=>dlg.close());
 document.addEventListener('change',e=>{const r=e.target.dataset.rule;if(r){const v=e.target.value;rules[r]=r==='secs'||r==='deck'?+v:r==='par'?v==='true':v;store.set('rules',rules)}
-  if(e.target.id?.startsWith('pick')&&e.target.value){const i=+e.target.id[4];if(e.target.value===(G.fix[1-i]||(!G.need[1-i]&&G.pair[1-i]))){$('#msg').textContent='Pick a different star from the other card.';return}G.fix[i]=e.target.value;
-    // keep the other auto-drawn card from clashing
-    go('roll')}});
+});
 let typing=0;
 document.addEventListener('input',e=>{const id=e.target.id;if(id!=='mv'&&id!=='co')return;const val=e.target.value.trim(),q=norm(val),mine=++typing,pool=id==='mv'?MOV.map(m=>m.t+(m.y?` (${m.y})`:'')):PEOPLE;
   const show=l=>{const box=$(id==='mv'?'#s1':'#s2');if(box)box.innerHTML=[...new Set(l)].slice(0,5).map(t=>`<button type="button" data-sug="${id}">${esc(t)}</button>`).join('')};
