@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Link-em</title>
+<meta name="description" content="Link two movie stars through shared films in as few movies as you can.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#26060f;--panel:#3a0e1b;--line:#6d3343;--ink:#fff;--mute:#e0bfc8;--deep:#16030a;--blue:#2c5be0;--pink:#ff8fb8;--red:#ffb3a8}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color-scheme:dark;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);overflow-x:clip}
+main{max-width:680px;margin:auto;padding:0 16px 40px}
+h1,h2,h3,.big{font-family:"League Gothic","Arial Narrow",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:.01em}
+h2{font-size:38px}h3{font-size:27px}p{margin:0}
+button,select,input{font:inherit;color:inherit;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--deep);padding:8px 14px}
+button{font-weight:700;cursor:pointer}button:hover{border-color:#fff}input,select{width:100%}
+button.go{background:#fff;color:var(--deep);border-color:#fff;width:100%;min-height:54px;font-size:18px}
+button.quiet{border-color:transparent;background:none;font-weight:500;color:var(--mute);padding:8px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.panel{background:var(--panel);border-radius:12px;padding:18px;display:grid;gap:14px;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.mute{color:var(--mute);font-size:15px}label{font-weight:500;display:grid;gap:5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{margin:0 calc(50% - 50vw);padding:22px 16px 26px;text-align:center;background:radial-gradient(ellipse 62% 62% at 50% 58%,rgba(255,214,205,.42),rgba(255,190,190,.1) 55%,transparent 75%),linear-gradient(transparent 62%,var(--bg)),repeating-linear-gradient(90deg,#4a0717 0 10px,#7d1029 26px,#a0183a 38px,#6b0c22 52px,#4a0717 64px)}
+.hero h1{font-size:clamp(64px,19vw,104px);line-height:.95;text-shadow:0 3px 18px rgba(22,3,10,.7)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 8px;border-bottom:1px solid var(--line)}.top h1{font-size:34px}
+.stage{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px 0 0}
+.card{border-radius:10px;overflow:hidden;display:flex;flex-direction:column;text-align:left;background:var(--c);color:var(--t);box-shadow:0 10px 24px rgba(10,0,4,.5)}
+.card.m{--c:var(--blue);--t:#fff;--g:#86a6ff}.card.f{--c:var(--pink);--t:#26060f;--g:#ffd2e2}.card.any{--c:#fff;--t:#26060f}
+.ph{flex:1;min-height:120px;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,var(--g),var(--c) 72%);overflow:hidden;position:relative}
+.ph span{font:400 84px/1 "League Gothic","Arial Narrow",Impact,sans-serif;opacity:.92}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.cap{padding:9px 11px 11px;display:grid;gap:7px}.cap b{font:400 26px/1 "League Gothic","Arial Narrow",Impact,sans-serif}
+.card ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.35;font-weight:500}.card li+li{margin-top:3px}
+.stage .card{width:min(33vw,168px);height:min(47vw,240px)}
+.stage .ph span{font-size:68px}.stage .cap b{font-size:23px;overflow-wrap:anywhere}
+.dice{display:flex;flex-direction:column;gap:14px}
+.die{width:58px;height:58px;border-radius:13px;background:linear-gradient(145deg,#fff,#d9ced2);display:grid;place-items:center;box-shadow:inset -3px -4px 7px rgba(60,10,25,.28),inset 2px 2px 3px #fff,0 8px 14px rgba(10,0,4,.55)}
+.die i{width:29px;height:29px;border-radius:50%;box-shadow:inset 0 3px 5px rgba(20,0,10,.45),0 1px 0 #fff}
+.die.blue i{background:var(--blue)}.die.pink i{background:#f0689b}.die.blank i{background:#ddd2d6}
+.roll .die{animation:r .7s cubic-bezier(.2,.8,.3,1)}@keyframes r{from{transform:rotate(-540deg) translateY(-90px)}}
+.menu{display:grid;border-top:1px solid var(--line);margin-top:18px}
+.menu button{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;padding:14px 2px;display:grid;grid-template-columns:44px minmax(0,1fr) 20px;column-gap:12px;align-items:center}
+.menu svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.menu svg:last-child{width:20px;height:20px}
+.menu b{display:block;font:400 29px/1.05 "League Gothic","Arial Narrow",Impact,sans-serif}.menu span span{display:block;font-weight:400;font-size:15px;color:var(--mute)}
+.par{display:flex;align-items:center;gap:14px}.par b{white-space:nowrap;flex:none;font:400 60px/.9 "League Gothic","Arial Narrow",Impact,sans-serif}.par span{font-size:15px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(540px,calc(100vw - 24px));max-height:88vh;color:var(--ink);background:var(--panel)}
+dialog::backdrop{background:rgba(14,1,6,.78)}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);z-index:2}
+.db{padding:14px 18px 20px;display:grid;gap:12px}
+.opt{width:100%;text-align:left;display:grid;font-weight:400}.opt b{font-size:18px}.opt span{color:var(--mute);font-size:15px}.opt:disabled{opacity:1;background:none;border-style:dashed;color:var(--mute)}
+.face{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}.face img,.face i{width:44px;height:55px;object-fit:cover;border-radius:5px;background:var(--deep);flex:none}.face b{flex:1}
+input[type=file]{padding:10px}
+</style>
+<main id="app"><div class="hero"><h1>Link-em</h1></div></main>
+<style>
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.duo .ph{height:170px;flex:none}.play .ph{height:112px;min-height:0}.play .ph span{font-size:62px}
+.card button{min-height:44px;padding:4px 10px;font-size:15px;background:transparent;border-color:currentColor;color:inherit}.card select{min-width:0}
+.clock{font:400 52px/1 "League Gothic","Arial Narrow",Impact,sans-serif;font-variant-numeric:tabular-nums}.clock.low{color:var(--red)}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+.chain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chain li{background:var(--deep);padding:15px 12px;border-radius:4px;background-image:repeating-linear-gradient(90deg,#f3dfe4 0 8px,transparent 8px 17px),repeating-linear-gradient(90deg,#f3dfe4 0 8px,transparent 8px 17px);background-size:100% 4px;background-repeat:no-repeat;background-position:4px 4px,4px calc(100% - 4px)}
+.chain b{font-size:17px}
+.sug{display:flex;flex-wrap:wrap;gap:6px}.sug:empty{display:none}.sug button{min-height:44px;padding:4px 12px;font-weight:500;font-size:15px}
+.msg{color:var(--red);font-weight:500}.msg:empty{display:none}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 6px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--mute)}td:nth-child(n+2),th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+tr.win td{font-weight:700}
+.code{font:400 40px/1.1 "League Gothic","Arial Narrow",Impact,sans-serif;letter-spacing:.08em;overflow-wrap:anywhere}
+.names input{margin-bottom:8px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dx">Close</button></div><div class="db" id="dbody"></div></dialog>
+<script src="config.js"></script>
+<script>
+// Link-em starter library. Add a movie: Title|Year|Cast, Cast, Cast
+// Better-known films sit near the top: a card's four hints are its first four matches.
+const ACTORS = "Tom Hanks,Tom Cruise,Brad Pitt,Leonardo DiCaprio,Denzel Washington,Will Smith,Harrison Ford,Robert De Niro,Matt Damon,George Clooney,Johnny Depp,Keanu Reeves,Samuel L. Jackson,Morgan Freeman,Bruce Willis,Robert Downey Jr.,Ben Affleck,Kevin Bacon,Bill Murray,Robin Williams,Jack Nicholson,Ryan Gosling,Christian Bale,Hugh Jackman,Adam Sandler".split(",");
+const ACTRESSES = "Nicole Kidman,Robin Wright,Julia Roberts,Meryl Streep,Sandra Bullock,Cameron Diaz,Meg Ryan,Michelle Pfeiffer,Demi Moore,Sigourney Weaver,Jodie Foster,Susan Sarandon,Whoopi Goldberg,Halle Berry,Angelina Jolie,Reese Witherspoon,Drew Barrymore,Scarlett Johansson,Anne Hathaway,Emma Stone,Jennifer Lawrence,Kate Winslet,Cate Blanchett,Charlize Theron,Natalie Portman".split(",");
+const LIBRARY = `Forrest Gump|1994|Tom Hanks, Robin Wright, Gary Sinise, Sally Field, Mykelti Williamson
+The Princess Bride|1987|Cary Elwes, Robin Wright, Mandy Patinkin, Billy Crystal, Andre the Giant, Christopher Guest, Wallace Shawn, Chris Sarandon, Carol Kane, Fred Savage, Peter Falk
+Titanic|1997|Leonardo DiCaprio, Kate Winslet, Billy Zane, Kathy Bates, Frances Fisher, Bill Paxton, Gloria Stuart, Victor Garber
+Pulp Fiction|1994|John Travolta, Samuel L. Jackson, Uma Thurman, Bruce Willis, Harvey Keitel, Tim Roth, Ving Rhames, Christopher Walken, Eric Stoltz, Rosanna Arquette
+The Avengers|2012|Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth, Scarlett Johansson, Jeremy Renner, Tom Hiddleston, Samuel L. Jackson, Cobie Smulders
+Avengers: Endgame|2019|Robert Downey Jr., Chris Evans, Mark Ruffalo, Chris Hemsworth, Scarlett Johansson, Jeremy Renner, Paul Rudd, Don Cheadle, Brie Larson, Josh Brolin, Gwyneth Paltrow, Bradley Cooper, Karen Gillan, Tom Holland
+Iron Man|2008|Robert Downey Jr., Gwyneth Paltrow, Jeff Bridges, Terrence Howard, Jon Favreau
+Iron Man 2|2010|Robert Downey Jr., Gwyneth Paltrow, Don Cheadle, Scarlett Johansson, Mickey Rourke, Sam Rockwell, Samuel L. Jackson, Jon Favreau
+Top Gun|1986|Tom Cruise, Kelly McGillis, Val Kilmer, Anthony Edwards, Meg Ryan, Tom Skerritt, Tim Robbins, Michael Ironside
+Top Gun: Maverick|2022|Tom Cruise, Miles Teller, Jennifer Connelly, Jon Hamm, Glen Powell, Val Kilmer, Ed Harris
+A Few Good Men|1992|Tom Cruise, Jack Nicholson, Demi Moore, Kevin Bacon, Kiefer Sutherland, Kevin Pollak, Noah Wyle, Cuba Gooding Jr.
+Jerry Maguire|1996|Tom Cruise, Cuba Gooding Jr., Renee Zellweger, Kelly Preston, Bonnie Hunt, Jonathan Lipnicki, Regina King
+Ocean's Eleven|2001|George Clooney, Brad Pitt, Matt Damon, Julia Roberts, Andy Garcia, Don Cheadle, Casey Affleck, Bernie Mac, Elliott Gould, Carl Reiner, Scott Caan
+Ocean's Twelve|2004|George Clooney, Brad Pitt, Matt Damon, Julia Roberts, Catherine Zeta-Jones, Andy Garcia, Don Cheadle, Vincent Cassel, Bernie Mac, Bruce Willis, Casey Affleck
+Ocean's 8|2018|Sandra Bullock, Cate Blanchett, Anne Hathaway, Helena Bonham Carter, Mindy Kaling, Sarah Paulson, Rihanna, Awkwafina, James Corden
+Fight Club|1999|Brad Pitt, Edward Norton, Helena Bonham Carter, Meat Loaf, Jared Leto
+Seven|1995|Brad Pitt, Morgan Freeman, Gwyneth Paltrow, Kevin Spacey, R. Lee Ermey
+Mr. & Mrs. Smith|2005|Brad Pitt, Angelina Jolie, Vince Vaughn, Adam Brody, Kerry Washington
+The Departed|2006|Leonardo DiCaprio, Matt Damon, Jack Nicholson, Mark Wahlberg, Martin Sheen, Vera Farmiga, Alec Baldwin, Ray Winstone
+Inception|2010|Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page, Tom Hardy, Ken Watanabe, Cillian Murphy, Marion Cotillard, Michael Caine
+The Wolf of Wall Street|2013|Leonardo DiCaprio, Jonah Hill, Margot Robbie, Matthew McConaughey, Kyle Chandler, Jon Bernthal, Rob Reiner
+Catch Me If You Can|2002|Leonardo DiCaprio, Tom Hanks, Christopher Walken, Amy Adams, Martin Sheen, Jennifer Garner, Nathalie Baye
+Training Day|2001|Denzel Washington, Ethan Hawke, Eva Mendes, Scott Glenn
+Philadelphia|1993|Tom Hanks, Denzel Washington, Antonio Banderas, Mary Steenburgen, Jason Robards, Joanne Woodward
+Remember the Titans|2000|Denzel Washington, Will Patton, Ryan Gosling, Hayden Panettiere, Donald Faison, Wood Harris, Kate Bosworth
+Glory|1989|Matthew Broderick, Denzel Washington, Morgan Freeman, Cary Elwes, Andre Braugher
+Men in Black|1997|Will Smith, Tommy Lee Jones, Linda Fiorentino, Vincent D'Onofrio, Rip Torn, Tony Shalhoub
+Independence Day|1996|Will Smith, Jeff Goldblum, Bill Pullman, Vivica A. Fox, Randy Quaid, Mary McDonnell, Judd Hirsch, Margaret Colin
+Bad Boys|1995|Will Smith, Martin Lawrence, Tea Leoni, Joe Pantoliano, Tcheky Karyo, Theresa Randle
+The Pursuit of Happyness|2006|Will Smith, Jaden Smith, Thandiwe Newton
+Star Wars|1977|Mark Hamill, Harrison Ford, Carrie Fisher, Alec Guinness, Peter Cushing, James Earl Jones, Anthony Daniels
+Raiders of the Lost Ark|1981|Harrison Ford, Karen Allen, Paul Freeman, John Rhys-Davies, Denholm Elliott, Alfred Molina
+The Fugitive|1993|Harrison Ford, Tommy Lee Jones, Sela Ward, Joe Pantoliano, Julianne Moore, Jeroen Krabbe
+Blade Runner|1982|Harrison Ford, Rutger Hauer, Sean Young, Daryl Hannah, Edward James Olmos
+Blade Runner 2049|2017|Ryan Gosling, Harrison Ford, Ana de Armas, Robin Wright, Jared Leto, Sylvia Hoeks, Dave Bautista
+Goodfellas|1990|Robert De Niro, Ray Liotta, Joe Pesci, Lorraine Bracco, Paul Sorvino, Samuel L. Jackson
+Taxi Driver|1976|Robert De Niro, Jodie Foster, Cybill Shepherd, Harvey Keitel, Albert Brooks, Peter Boyle
+Heat|1995|Al Pacino, Robert De Niro, Val Kilmer, Natalie Portman, Ashley Judd, Jon Voight, Tom Sizemore, Diane Venora
+Meet the Parents|2000|Robert De Niro, Ben Stiller, Blythe Danner, Teri Polo, Owen Wilson
+Good Will Hunting|1997|Matt Damon, Robin Williams, Ben Affleck, Minnie Driver, Stellan Skarsgard, Casey Affleck
+The Bourne Identity|2002|Matt Damon, Franka Potente, Chris Cooper, Clive Owen, Brian Cox, Julia Stiles
+The Martian|2015|Matt Damon, Jessica Chastain, Kristen Wiig, Jeff Daniels, Michael Pena, Kate Mara, Sebastian Stan, Sean Bean, Chiwetel Ejiofor, Donald Glover
+Saving Private Ryan|1998|Tom Hanks, Matt Damon, Tom Sizemore, Edward Burns, Vin Diesel, Barry Pepper, Giovanni Ribisi, Adam Goldberg, Paul Giamatti
+Gravity|2013|Sandra Bullock, George Clooney
+The Perfect Storm|2000|George Clooney, Mark Wahlberg, Diane Lane, John C. Reilly, William Fichtner, Mary Elizabeth Mastrantonio
+Pirates of the Caribbean: The Curse of the Black Pearl|2003|Johnny Depp, Orlando Bloom, Keira Knightley, Geoffrey Rush, Jonathan Pryce
+Edward Scissorhands|1990|Johnny Depp, Winona Ryder, Dianne Wiest, Anthony Michael Hall, Alan Arkin, Vincent Price, Kathy Baker
+Charlie and the Chocolate Factory|2005|Johnny Depp, Freddie Highmore, Helena Bonham Carter, Christopher Lee, Noah Taylor
+Alice in Wonderland|2010|Johnny Depp, Mia Wasikowska, Anne Hathaway, Helena Bonham Carter, Crispin Glover
+The Matrix|1999|Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss, Hugo Weaving, Joe Pantoliano
+Speed|1994|Keanu Reeves, Sandra Bullock, Dennis Hopper, Jeff Daniels, Joe Morton
+John Wick|2014|Keanu Reeves, Michael Nyqvist, Alfie Allen, Willem Dafoe, Adrianne Palicki, Ian McShane, John Leguizamo
+Point Break|1991|Keanu Reeves, Patrick Swayze, Gary Busey, Lori Petty, John C. McGinley
+Jurassic Park|1993|Sam Neill, Laura Dern, Jeff Goldblum, Richard Attenborough, Samuel L. Jackson, Wayne Knight, Ariana Richards
+Django Unchained|2012|Jamie Foxx, Christoph Waltz, Leonardo DiCaprio, Kerry Washington, Samuel L. Jackson, Walton Goggins, Don Johnson
+The Shawshank Redemption|1994|Tim Robbins, Morgan Freeman, Bob Gunton, William Sadler, Clancy Brown, Gil Bellows
+Driving Miss Daisy|1989|Morgan Freeman, Jessica Tandy, Dan Aykroyd, Patti LuPone, Esther Rolle
+Bruce Almighty|2003|Jim Carrey, Morgan Freeman, Jennifer Aniston, Steve Carell, Philip Baker Hall
+Die Hard|1988|Bruce Willis, Alan Rickman, Bonnie Bedelia, Reginald VelJohnson, William Atherton, Hart Bochner
+The Sixth Sense|1999|Bruce Willis, Haley Joel Osment, Toni Collette, Olivia Williams, Donnie Wahlberg
+Armageddon|1998|Bruce Willis, Ben Affleck, Liv Tyler, Billy Bob Thornton, Steve Buscemi, Owen Wilson, Will Patton, Michael Clarke Duncan, Peter Stormare, William Fichtner
+Sherlock Holmes|2009|Robert Downey Jr., Jude Law, Rachel McAdams, Mark Strong, Kelly Reilly
+Argo|2012|Ben Affleck, Bryan Cranston, Alan Arkin, John Goodman, Victor Garber, Kyle Chandler
+Gone Girl|2014|Ben Affleck, Rosamund Pike, Neil Patrick Harris, Tyler Perry, Carrie Coon, Kim Dickens, Emily Ratajkowski
+Pearl Harbor|2001|Ben Affleck, Josh Hartnett, Kate Beckinsale, Cuba Gooding Jr., Jon Voight, Alec Baldwin, Jennifer Garner, Dan Aykroyd, Tom Sizemore
+Footloose|1984|Kevin Bacon, Lori Singer, John Lithgow, Dianne Wiest, Chris Penn, Sarah Jessica Parker
+Apollo 13|1995|Tom Hanks, Kevin Bacon, Bill Paxton, Gary Sinise, Ed Harris, Kathleen Quinlan
+Tremors|1990|Kevin Bacon, Fred Ward, Finn Carter, Michael Gross, Reba McEntire
+Mystic River|2003|Sean Penn, Tim Robbins, Kevin Bacon, Laurence Fishburne, Marcia Gay Harden, Laura Linney
+Ghostbusters|1984|Bill Murray, Dan Aykroyd, Sigourney Weaver, Harold Ramis, Rick Moranis, Ernie Hudson, Annie Potts, William Atherton
+Groundhog Day|1993|Bill Murray, Andie MacDowell, Chris Elliott, Stephen Tobolowsky
+Lost in Translation|2003|Bill Murray, Scarlett Johansson, Giovanni Ribisi, Anna Faris
+Caddyshack|1980|Chevy Chase, Rodney Dangerfield, Ted Knight, Bill Murray, Michael O'Keefe
+Mrs. Doubtfire|1993|Robin Williams, Sally Field, Pierce Brosnan, Harvey Fierstein, Mara Wilson, Robert Prosky
+Dead Poets Society|1989|Robin Williams, Robert Sean Leonard, Ethan Hawke, Josh Charles, Kurtwood Smith
+Jumanji|1995|Robin Williams, Kirsten Dunst, Bonnie Hunt, Jonathan Hyde, Bebe Neuwirth, David Alan Grier
+The Birdcage|1996|Robin Williams, Nathan Lane, Gene Hackman, Dianne Wiest, Hank Azaria, Calista Flockhart, Christine Baranski
+The Shining|1980|Jack Nicholson, Shelley Duvall, Danny Lloyd, Scatman Crothers
+Batman|1989|Michael Keaton, Jack Nicholson, Kim Basinger, Billy Dee Williams, Jack Palance, Michael Gough
+As Good as It Gets|1997|Jack Nicholson, Helen Hunt, Greg Kinnear, Cuba Gooding Jr., Skeet Ulrich
+One Flew Over the Cuckoo's Nest|1975|Jack Nicholson, Louise Fletcher, Danny DeVito, Christopher Lloyd, Brad Dourif, Will Sampson
+La La Land|2016|Ryan Gosling, Emma Stone, John Legend, J.K. Simmons, Rosemarie DeWitt
+The Notebook|2004|Ryan Gosling, Rachel McAdams, James Garner, Gena Rowlands, James Marsden, Joan Allen
+Barbie|2023|Margot Robbie, Ryan Gosling, America Ferrera, Will Ferrell, Kate McKinnon, Simu Liu, Michael Cera, Rhea Perlman
+Crazy, Stupid, Love|2011|Steve Carell, Ryan Gosling, Julianne Moore, Emma Stone, Marisa Tomei, Kevin Bacon
+The Dark Knight|2008|Christian Bale, Heath Ledger, Aaron Eckhart, Michael Caine, Maggie Gyllenhaal, Gary Oldman, Morgan Freeman, Cillian Murphy
+The Dark Knight Rises|2012|Christian Bale, Tom Hardy, Anne Hathaway, Michael Caine, Gary Oldman, Morgan Freeman, Marion Cotillard, Joseph Gordon-Levitt
+Batman Begins|2005|Christian Bale, Michael Caine, Liam Neeson, Katie Holmes, Gary Oldman, Cillian Murphy, Morgan Freeman, Tom Wilkinson
+American Psycho|2000|Christian Bale, Willem Dafoe, Jared Leto, Reese Witherspoon, Chloe Sevigny, Josh Lucas, Justin Theroux
+American Hustle|2013|Christian Bale, Bradley Cooper, Amy Adams, Jeremy Renner, Jennifer Lawrence, Louis C.K., Robert De Niro
+The Prestige|2006|Hugh Jackman, Christian Bale, Michael Caine, Scarlett Johansson, Rebecca Hall, David Bowie, Andy Serkis
+X-Men|2000|Hugh Jackman, Patrick Stewart, Ian McKellen, Halle Berry, Famke Janssen, James Marsden, Anna Paquin, Rebecca Romijn
+The Greatest Showman|2017|Hugh Jackman, Zac Efron, Michelle Williams, Rebecca Ferguson, Zendaya
+Les Miserables|2012|Hugh Jackman, Russell Crowe, Anne Hathaway, Amanda Seyfried, Eddie Redmayne, Helena Bonham Carter, Sacha Baron Cohen
+Logan|2017|Hugh Jackman, Patrick Stewart, Dafne Keen, Boyd Holbrook, Stephen Merchant
+X-Men: Days of Future Past|2014|Hugh Jackman, James McAvoy, Michael Fassbender, Jennifer Lawrence, Halle Berry, Elliot Page, Peter Dinklage, Ian McKellen, Patrick Stewart, Nicholas Hoult
+Happy Gilmore|1996|Adam Sandler, Christopher McDonald, Julie Bowen, Carl Weathers
+The Wedding Singer|1998|Adam Sandler, Drew Barrymore, Christine Taylor, Allen Covert, Steve Buscemi
+50 First Dates|2004|Adam Sandler, Drew Barrymore, Rob Schneider, Sean Astin, Dan Aykroyd
+Big Daddy|1999|Adam Sandler, Joey Lauren Adams, Jon Stewart, Leslie Mann, Rob Schneider, Steve Buscemi
+Punch-Drunk Love|2002|Adam Sandler, Emily Watson, Philip Seymour Hoffman, Luis Guzman
+Grown Ups|2010|Adam Sandler, Kevin James, Chris Rock, David Spade, Rob Schneider, Salma Hayek, Maria Bello, Maya Rudolph, Steve Buscemi
+Just Go with It|2011|Adam Sandler, Jennifer Aniston, Nicole Kidman, Brooklyn Decker, Nick Swardson, Dave Matthews
+Moulin Rouge!|2001|Nicole Kidman, Ewan McGregor, John Leguizamo, Jim Broadbent, Richard Roxburgh
+Days of Thunder|1990|Tom Cruise, Nicole Kidman, Robert Duvall, Randy Quaid, Cary Elwes, Michael Rooker, John C. Reilly
+The Others|2001|Nicole Kidman, Christopher Eccleston, Fionnula Flanagan
+The Hours|2002|Nicole Kidman, Meryl Streep, Julianne Moore, Ed Harris, Toni Collette, Claire Danes, John C. Reilly, Jeff Daniels, Allison Janney
+Batman Forever|1995|Val Kilmer, Tommy Lee Jones, Jim Carrey, Nicole Kidman, Chris O'Donnell, Michael Gough, Drew Barrymore
+Practical Magic|1998|Sandra Bullock, Nicole Kidman, Stockard Channing, Dianne Wiest, Aidan Quinn, Goran Visnjic, Evan Rachel Wood
+Cold Mountain|2003|Jude Law, Nicole Kidman, Renee Zellweger, Natalie Portman, Philip Seymour Hoffman, Giovanni Ribisi, Donald Sutherland, Brendan Gleeson, Cillian Murphy
+Eyes Wide Shut|1999|Tom Cruise, Nicole Kidman, Sydney Pollack, Todd Field, Marie Richardson
+Far and Away|1992|Tom Cruise, Nicole Kidman, Thomas Gibson, Robert Prosky, Colm Meaney
+Bewitched|2005|Nicole Kidman, Will Ferrell, Shirley MacLaine, Michael Caine, Jason Schwartzman, Steve Carell
+The Peacemaker|1997|George Clooney, Nicole Kidman, Marcel Iures
+Aquaman|2018|Jason Momoa, Amber Heard, Willem Dafoe, Patrick Wilson, Nicole Kidman, Dolph Lundgren, Yahya Abdul-Mateen II
+Bombshell|2019|Charlize Theron, Nicole Kidman, Margot Robbie, John Lithgow, Kate McKinnon, Allison Janney
+Wonder Woman|2017|Gal Gadot, Chris Pine, Robin Wright, Danny Huston, David Thewlis, Connie Nielsen
+Unbreakable|2000|Bruce Willis, Samuel L. Jackson, Robin Wright, Spencer Treat Clark
+Message in a Bottle|1999|Kevin Costner, Robin Wright, Paul Newman, John Savage, Illeana Douglas
+Moneyball|2011|Brad Pitt, Jonah Hill, Philip Seymour Hoffman, Robin Wright, Chris Pratt
+The Girl with the Dragon Tattoo|2011|Daniel Craig, Rooney Mara, Christopher Plummer, Stellan Skarsgard, Robin Wright
+State of Play|2009|Russell Crowe, Ben Affleck, Rachel McAdams, Helen Mirren, Robin Wright, Jason Bateman, Jeff Daniels
+Here|2024|Tom Hanks, Robin Wright, Paul Bettany, Kelly Reilly
+Pretty Woman|1990|Richard Gere, Julia Roberts, Jason Alexander, Laura San Giacomo, Hector Elizondo, Ralph Bellamy
+Erin Brockovich|2000|Julia Roberts, Albert Finney, Aaron Eckhart, Marg Helgenberger
+Notting Hill|1999|Julia Roberts, Hugh Grant, Rhys Ifans, Hugh Bonneville, Emma Chambers
+My Best Friend's Wedding|1997|Julia Roberts, Dermot Mulroney, Cameron Diaz, Rupert Everett
+Steel Magnolias|1989|Sally Field, Dolly Parton, Shirley MacLaine, Daryl Hannah, Olympia Dukakis, Julia Roberts, Tom Skerritt, Dylan McDermott
+Hook|1991|Dustin Hoffman, Robin Williams, Julia Roberts, Bob Hoskins, Maggie Smith
+The Pelican Brief|1993|Julia Roberts, Denzel Washington, Sam Shepard, John Heard, Stanley Tucci, John Lithgow
+Stepmom|1998|Julia Roberts, Susan Sarandon, Ed Harris, Jena Malone, Liam Aiken
+The Mexican|2001|Brad Pitt, Julia Roberts, James Gandolfini, J.K. Simmons
+Closer|2004|Julia Roberts, Jude Law, Natalie Portman, Clive Owen
+Flatliners|1990|Kiefer Sutherland, Julia Roberts, Kevin Bacon, William Baldwin, Oliver Platt
+Charlie Wilson's War|2007|Tom Hanks, Julia Roberts, Philip Seymour Hoffman, Amy Adams, Ned Beatty, Emily Blunt
+Conspiracy Theory|1997|Mel Gibson, Julia Roberts, Patrick Stewart
+Runaway Bride|1999|Julia Roberts, Richard Gere, Joan Cusack, Hector Elizondo, Rita Wilson
+August: Osage County|2013|Meryl Streep, Julia Roberts, Ewan McGregor, Chris Cooper, Benedict Cumberbatch, Abigail Breslin, Juliette Lewis, Margo Martindale, Dermot Mulroney, Sam Shepard
+The Devil Wears Prada|2006|Meryl Streep, Anne Hathaway, Emily Blunt, Stanley Tucci, Simon Baker, Adrian Grenier
+Mamma Mia!|2008|Meryl Streep, Amanda Seyfried, Pierce Brosnan, Colin Firth, Stellan Skarsgard, Julie Walters, Christine Baranski, Dominic Cooper
+Kramer vs. Kramer|1979|Dustin Hoffman, Meryl Streep, Jane Alexander, Justin Henry
+Out of Africa|1985|Meryl Streep, Robert Redford, Klaus Maria Brandauer
+Death Becomes Her|1992|Meryl Streep, Goldie Hawn, Bruce Willis, Isabella Rossellini
+The Deer Hunter|1978|Robert De Niro, Christopher Walken, Meryl Streep, John Savage, John Cazale
+The River Wild|1994|Meryl Streep, Kevin Bacon, David Strathairn, John C. Reilly, Joseph Mazzello
+Don't Look Up|2021|Leonardo DiCaprio, Jennifer Lawrence, Meryl Streep, Cate Blanchett, Jonah Hill, Rob Morgan, Mark Rylance, Tyler Perry, Timothee Chalamet, Ariana Grande
+The Post|2017|Meryl Streep, Tom Hanks, Sarah Paulson, Bob Odenkirk, Bruce Greenwood, Tracy Letts
+Heartburn|1986|Meryl Streep, Jack Nicholson, Jeff Daniels, Stockard Channing
+The Blind Side|2009|Sandra Bullock, Tim McGraw, Quinton Aaron, Kathy Bates, Lily Collins
+Miss Congeniality|2000|Sandra Bullock, Michael Caine, Benjamin Bratt, Candice Bergen, William Shatner, Heather Burns
+While You Were Sleeping|1995|Sandra Bullock, Bill Pullman, Peter Gallagher, Peter Boyle, Glynis Johns
+The Proposal|2009|Sandra Bullock, Ryan Reynolds, Mary Steenburgen, Craig T. Nelson, Betty White, Malin Akerman
+The Lake House|2006|Keanu Reeves, Sandra Bullock, Christopher Plummer, Shohreh Aghdashloo
+A Time to Kill|1996|Matthew McConaughey, Sandra Bullock, Samuel L. Jackson, Kevin Spacey, Ashley Judd, Kiefer Sutherland, Donald Sutherland, Oliver Platt
+Demolition Man|1993|Sylvester Stallone, Wesley Snipes, Sandra Bullock, Denis Leary, Benjamin Bratt
+Crash|2004|Sandra Bullock, Don Cheadle, Matt Dillon, Thandiwe Newton, Terrence Howard, Brendan Fraser, Ryan Phillippe, Michael Pena, Ludacris, Jennifer Esposito
+Two Weeks Notice|2002|Sandra Bullock, Hugh Grant, Alicia Witt
+The Lost City|2022|Sandra Bullock, Channing Tatum, Daniel Radcliffe, Brad Pitt, Da'Vine Joy Randolph
+Bullet Train|2022|Brad Pitt, Aaron Taylor-Johnson, Brian Tyree Henry, Joey King, Sandra Bullock, Michael Shannon
+The Mask|1994|Jim Carrey, Cameron Diaz, Peter Riegert, Peter Greene
+There's Something About Mary|1998|Cameron Diaz, Ben Stiller, Matt Dillon, Lee Evans, Chris Elliott
+Charlie's Angels|2000|Cameron Diaz, Drew Barrymore, Lucy Liu, Bill Murray, Sam Rockwell, Tim Curry, Kelly Lynch, Crispin Glover, Luke Wilson
+Shrek|2001|Mike Myers, Eddie Murphy, Cameron Diaz, John Lithgow
+The Holiday|2006|Cameron Diaz, Kate Winslet, Jude Law, Jack Black, Eli Wallach, Edward Burns, Rufus Sewell
+Vanilla Sky|2001|Tom Cruise, Penelope Cruz, Cameron Diaz, Kurt Russell, Jason Lee
+Gangs of New York|2002|Leonardo DiCaprio, Daniel Day-Lewis, Cameron Diaz, Jim Broadbent, John C. Reilly, Henry Thomas, Liam Neeson, Brendan Gleeson
+Knight and Day|2010|Tom Cruise, Cameron Diaz, Peter Sarsgaard, Viola Davis, Paul Dano
+Any Given Sunday|1999|Al Pacino, Cameron Diaz, Dennis Quaid, Jamie Foxx, James Woods, LL Cool J
+In Her Shoes|2005|Cameron Diaz, Toni Collette, Shirley MacLaine
+When Harry Met Sally...|1989|Billy Crystal, Meg Ryan, Carrie Fisher, Bruno Kirby
+Sleepless in Seattle|1993|Tom Hanks, Meg Ryan, Bill Pullman, Rosie O'Donnell, Rob Reiner, Rita Wilson, Victor Garber
+You've Got Mail|1998|Tom Hanks, Meg Ryan, Greg Kinnear, Parker Posey, Jean Stapleton, Steve Zahn, Dave Chappelle
+City of Angels|1998|Nicolas Cage, Meg Ryan, Andre Braugher, Dennis Franz
+Joe Versus the Volcano|1990|Tom Hanks, Meg Ryan, Lloyd Bridges, Robert Stack
+Courage Under Fire|1996|Denzel Washington, Meg Ryan, Lou Diamond Phillips, Matt Damon
+Kate & Leopold|2001|Meg Ryan, Hugh Jackman, Liev Schreiber, Breckin Meyer
+Innerspace|1987|Dennis Quaid, Martin Short, Meg Ryan, Kevin McCarthy
+Hanging Up|2000|Meg Ryan, Diane Keaton, Lisa Kudrow, Walter Matthau
+Proof of Life|2000|Meg Ryan, Russell Crowe, David Morse
+Scarface|1983|Al Pacino, Michelle Pfeiffer, Steven Bauer, Mary Elizabeth Mastrantonio, Robert Loggia
+Batman Returns|1992|Michael Keaton, Danny DeVito, Michelle Pfeiffer, Christopher Walken, Michael Gough
+Dangerous Minds|1995|Michelle Pfeiffer, George Dzundza, Courtney B. Vance
+What Lies Beneath|2000|Harrison Ford, Michelle Pfeiffer, Diana Scarwid, Miranda Otto, James Remar
+The Witches of Eastwick|1987|Jack Nicholson, Cher, Susan Sarandon, Michelle Pfeiffer, Veronica Cartwright
+Wolf|1994|Jack Nicholson, Michelle Pfeiffer, James Spader, Christopher Plummer
+One Fine Day|1996|Michelle Pfeiffer, George Clooney, Mae Whitman, Alex D. Linz
+Hairspray|2007|John Travolta, Nikki Blonsky, Michelle Pfeiffer, Christopher Walken, Zac Efron, Queen Latifah, Amanda Bynes, James Marsden, Allison Janney
+I Am Sam|2001|Sean Penn, Michelle Pfeiffer, Dakota Fanning, Dianne Wiest, Laura Dern
+Dark Shadows|2012|Johnny Depp, Michelle Pfeiffer, Helena Bonham Carter, Eva Green, Chloe Grace Moretz
+Dangerous Liaisons|1988|Glenn Close, John Malkovich, Michelle Pfeiffer, Uma Thurman, Keanu Reeves
+Stardust|2007|Charlie Cox, Claire Danes, Michelle Pfeiffer, Robert De Niro, Mark Strong
+Ant-Man and the Wasp|2018|Paul Rudd, Evangeline Lilly, Michael Pena, Michelle Pfeiffer, Laurence Fishburne, Michael Douglas
+Mother!|2017|Jennifer Lawrence, Javier Bardem, Ed Harris, Michelle Pfeiffer
+Ghost|1990|Patrick Swayze, Demi Moore, Whoopi Goldberg, Tony Goldwyn
+Indecent Proposal|1993|Robert Redford, Demi Moore, Woody Harrelson
+G.I. Jane|1997|Demi Moore, Viggo Mortensen, Anne Bancroft
+St. Elmo's Fire|1985|Rob Lowe, Demi Moore, Emilio Estevez, Ally Sheedy, Judd Nelson, Andrew McCarthy, Mare Winningham, Andie MacDowell
+Charlie's Angels: Full Throttle|2003|Cameron Diaz, Drew Barrymore, Lucy Liu, Bernie Mac, Demi Moore, Justin Theroux, Crispin Glover, Luke Wilson
+Mortal Thoughts|1991|Demi Moore, Glenne Headly, Bruce Willis, Harvey Keitel
+Disclosure|1994|Michael Douglas, Demi Moore, Donald Sutherland
+Deconstructing Harry|1997|Woody Allen, Demi Moore, Robin Williams, Billy Crystal, Kirstie Alley, Elisabeth Shue, Stanley Tucci
+Alien|1979|Tom Skerritt, Sigourney Weaver, John Hurt, Ian Holm, Veronica Cartwright, Harry Dean Stanton
+Aliens|1986|Sigourney Weaver, Michael Biehn, Bill Paxton, Lance Henriksen, Paul Reiser, Carrie Henn
+Avatar|2009|Sam Worthington, Zoe Saldana, Sigourney Weaver, Stephen Lang, Michelle Rodriguez, Giovanni Ribisi
+Working Girl|1988|Harrison Ford, Sigourney Weaver, Melanie Griffith, Alec Baldwin, Joan Cusack
+Galaxy Quest|1999|Tim Allen, Sigourney Weaver, Alan Rickman, Tony Shalhoub, Sam Rockwell, Justin Long
+Dave|1993|Kevin Kline, Sigourney Weaver, Frank Langella, Ving Rhames, Ben Kingsley
+Holes|2003|Shia LaBeouf, Sigourney Weaver, Jon Voight, Patricia Arquette, Tim Blake Nelson, Khleo Thomas
+Heartbreakers|2001|Sigourney Weaver, Jennifer Love Hewitt, Ray Liotta, Gene Hackman, Jason Lee
+The Silence of the Lambs|1991|Jodie Foster, Anthony Hopkins, Scott Glenn, Ted Levine
+Contact|1997|Jodie Foster, Matthew McConaughey, James Woods, Tom Skerritt, John Hurt, Angela Bassett
+Panic Room|2002|Jodie Foster, Kristen Stewart, Forest Whitaker, Jared Leto, Dwight Yoakam
+Inside Man|2006|Denzel Washington, Clive Owen, Jodie Foster, Christopher Plummer, Willem Dafoe, Chiwetel Ejiofor
+Maverick|1994|Mel Gibson, Jodie Foster, James Garner, Graham Greene, Alfred Molina
+Elysium|2013|Matt Damon, Jodie Foster, Sharlto Copley, Alice Braga, Diego Luna
+Flightplan|2005|Jodie Foster, Peter Sarsgaard, Sean Bean
+Carnage|2011|Jodie Foster, Kate Winslet, Christoph Waltz, John C. Reilly
+Thelma & Louise|1991|Susan Sarandon, Geena Davis, Harvey Keitel, Michael Madsen, Brad Pitt, Christopher McDonald
+The Rocky Horror Picture Show|1975|Tim Curry, Susan Sarandon, Barry Bostwick, Meat Loaf, Richard O'Brien
+Bull Durham|1988|Kevin Costner, Susan Sarandon, Tim Robbins
+Dead Man Walking|1995|Susan Sarandon, Sean Penn, Robert Prosky, Raymond J. Barry
+Enchanted|2007|Amy Adams, Patrick Dempsey, James Marsden, Timothy Spall, Idina Menzel, Susan Sarandon
+Little Women|1994|Winona Ryder, Susan Sarandon, Gabriel Byrne, Kirsten Dunst, Claire Danes, Christian Bale, Trini Alvarado
+The Client|1994|Susan Sarandon, Tommy Lee Jones, Brad Renfro, Mary-Louise Parker
+Sister Act|1992|Whoopi Goldberg, Maggie Smith, Harvey Keitel, Kathy Najimy, Wendy Makkena
+The Color Purple|1985|Whoopi Goldberg, Danny Glover, Oprah Winfrey, Margaret Avery
+The Lion King|1994|Matthew Broderick, James Earl Jones, Jeremy Irons, Whoopi Goldberg, Nathan Lane, Jonathan Taylor Thomas, Rowan Atkinson, Moira Kelly
+Girl, Interrupted|1999|Winona Ryder, Angelina Jolie, Brittany Murphy, Clea DuVall, Whoopi Goldberg, Jared Leto, Elisabeth Moss
+Boys on the Side|1995|Whoopi Goldberg, Mary-Louise Parker, Drew Barrymore, Matthew McConaughey
+Rat Race|2001|Whoopi Goldberg, Cuba Gooding Jr., Rowan Atkinson, John Cleese, Seth Green, Jon Lovitz, Breckin Meyer, Amy Smart, Kathy Najimy
+How Stella Got Her Groove Back|1998|Angela Bassett, Taye Diggs, Whoopi Goldberg, Regina King
+Ghosts of Mississippi|1996|Alec Baldwin, Whoopi Goldberg, James Woods, Craig T. Nelson
+Monster's Ball|2001|Billy Bob Thornton, Halle Berry, Heath Ledger, Peter Boyle
+Die Another Day|2002|Pierce Brosnan, Halle Berry, Toby Stephens, Rosamund Pike, Judi Dench, Rick Yune
+Swordfish|2001|John Travolta, Hugh Jackman, Halle Berry, Don Cheadle, Vinnie Jones
+Catwoman|2004|Halle Berry, Benjamin Bratt, Sharon Stone, Lambert Wilson
+Cloud Atlas|2012|Tom Hanks, Halle Berry, Jim Broadbent, Hugo Weaving, Jim Sturgess, Ben Whishaw, Hugh Grant, Susan Sarandon
+John Wick: Chapter 3 - Parabellum|2019|Keanu Reeves, Halle Berry, Ian McShane, Laurence Fishburne, Lance Reddick, Anjelica Huston
+The Last Boy Scout|1991|Bruce Willis, Damon Wayans, Halle Berry, Chelsea Field
+Perfect Stranger|2007|Halle Berry, Bruce Willis, Giovanni Ribisi
+Boomerang|1992|Eddie Murphy, Robin Givens, Halle Berry, Martin Lawrence, David Alan Grier, Chris Rock, Eartha Kitt
+Executive Decision|1996|Kurt Russell, Halle Berry, John Leguizamo, Oliver Platt, Joe Morton, Steven Seagal
+Lara Croft: Tomb Raider|2001|Angelina Jolie, Jon Voight, Daniel Craig, Iain Glen, Noah Taylor
+Maleficent|2014|Angelina Jolie, Elle Fanning, Sharlto Copley, Sam Riley, Imelda Staunton
+Salt|2010|Angelina Jolie, Liev Schreiber, Chiwetel Ejiofor
+Changeling|2008|Angelina Jolie, John Malkovich, Jeffrey Donovan, Michael Kelly, Amy Ryan
+Wanted|2008|James McAvoy, Angelina Jolie, Morgan Freeman, Terence Stamp, Chris Pratt
+Gone in 60 Seconds|2000|Nicolas Cage, Angelina Jolie, Giovanni Ribisi, Robert Duvall, Delroy Lindo, Will Patton, Vinnie Jones
+The Bone Collector|1999|Denzel Washington, Angelina Jolie, Queen Latifah, Michael Rooker, Luis Guzman
+The Tourist|2010|Johnny Depp, Angelina Jolie, Paul Bettany, Timothy Dalton, Rufus Sewell
+The Good Shepherd|2006|Matt Damon, Angelina Jolie, Alec Baldwin, Robert De Niro, William Hurt, Joe Pesci, Eddie Redmayne
+Shark Tale|2004|Will Smith, Robert De Niro, Renee Zellweger, Jack Black, Angelina Jolie, Martin Scorsese
+Pushing Tin|1999|John Cusack, Billy Bob Thornton, Cate Blanchett, Angelina Jolie
+Legally Blonde|2001|Reese Witherspoon, Luke Wilson, Selma Blair, Matthew Davis, Victor Garber, Jennifer Coolidge
+Walk the Line|2005|Joaquin Phoenix, Reese Witherspoon, Ginnifer Goodwin, Robert Patrick
+Sweet Home Alabama|2002|Reese Witherspoon, Josh Lucas, Patrick Dempsey, Candice Bergen, Mary Kay Place, Fred Ward
+Cruel Intentions|1999|Sarah Michelle Gellar, Ryan Phillippe, Reese Witherspoon, Selma Blair, Joshua Jackson
+Election|1999|Matthew Broderick, Reese Witherspoon, Chris Klein
+Water for Elephants|2011|Reese Witherspoon, Robert Pattinson, Christoph Waltz, Hal Holbrook
+Four Christmases|2008|Vince Vaughn, Reese Witherspoon, Robert Duvall, Sissy Spacek, Jon Voight, Jon Favreau, Mary Steenburgen, Dwight Yoakam, Tim McGraw, Kristin Chenoweth
+Pleasantville|1998|Tobey Maguire, Reese Witherspoon, Jeff Daniels, Joan Allen, William H. Macy, Paul Walker, J.T. Walsh
+Just Like Heaven|2005|Reese Witherspoon, Mark Ruffalo, Donal Logue
+This Means War|2012|Reese Witherspoon, Chris Pine, Tom Hardy, Til Schweiger, Angela Bassett
+Sing|2016|Matthew McConaughey, Reese Witherspoon, Seth MacFarlane, Scarlett Johansson, John C. Reilly, Taron Egerton, Tori Kelly
+E.T. the Extra-Terrestrial|1982|Henry Thomas, Drew Barrymore, Dee Wallace, Peter Coyote, Robert MacNaughton
+Scream|1996|Neve Campbell, Courteney Cox, David Arquette, Drew Barrymore, Skeet Ulrich, Matthew Lillard, Rose McGowan
+Never Been Kissed|1999|Drew Barrymore, David Arquette, Michael Vartan, Molly Shannon, John C. Reilly, Leelee Sobieski, Jessica Alba
+Ever After|1998|Drew Barrymore, Anjelica Huston, Dougray Scott
+Music and Lyrics|2007|Hugh Grant, Drew Barrymore, Kristen Johnston, Brad Garrett
+Donnie Darko|2001|Jake Gyllenhaal, Jena Malone, Drew Barrymore, Patrick Swayze, Maggie Gyllenhaal, Noah Wyle, Mary McDonnell
+Confessions of a Dangerous Mind|2002|Sam Rockwell, Drew Barrymore, George Clooney, Julia Roberts
+He's Just Not That Into You|2009|Ben Affleck, Jennifer Aniston, Drew Barrymore, Jennifer Connelly, Kevin Connolly, Bradley Cooper, Ginnifer Goodwin, Scarlett Johansson, Justin Long
+Marriage Story|2019|Scarlett Johansson, Adam Driver, Laura Dern, Alan Alda, Ray Liotta
+Jojo Rabbit|2019|Roman Griffin Davis, Thomasin McKenzie, Scarlett Johansson, Taika Waititi, Sam Rockwell, Rebel Wilson
+Lucy|2014|Scarlett Johansson, Morgan Freeman, Choi Min-sik
+Match Point|2005|Jonathan Rhys Meyers, Scarlett Johansson, Emily Mortimer, Matthew Goode, Brian Cox
+The Other Boleyn Girl|2008|Natalie Portman, Scarlett Johansson, Eric Bana, Kristin Scott Thomas, Benedict Cumberbatch, Eddie Redmayne
+We Bought a Zoo|2011|Matt Damon, Scarlett Johansson, Thomas Haden Church, Elle Fanning
+The Horse Whisperer|1998|Robert Redford, Kristin Scott Thomas, Sam Neill, Dianne Wiest, Scarlett Johansson, Chris Cooper
+The Princess Diaries|2001|Anne Hathaway, Julie Andrews, Hector Elizondo, Heather Matarazzo, Mandy Moore
+Interstellar|2014|Matthew McConaughey, Anne Hathaway, Jessica Chastain, Michael Caine, Matt Damon, Casey Affleck, Mackenzie Foy, Timothee Chalamet, John Lithgow, Ellen Burstyn
+Brokeback Mountain|2005|Heath Ledger, Jake Gyllenhaal, Anne Hathaway, Michelle Williams, Randy Quaid, Linda Cardellini, Anna Faris
+The Intern|2015|Robert De Niro, Anne Hathaway, Rene Russo, Anders Holm, Adam DeVine
+Love & Other Drugs|2010|Jake Gyllenhaal, Anne Hathaway, Oliver Platt, Hank Azaria, Josh Gad, Judy Greer
+Get Smart|2008|Steve Carell, Anne Hathaway, Dwayne Johnson, Alan Arkin, Terence Stamp, James Caan, Bill Murray
+Bride Wars|2009|Kate Hudson, Anne Hathaway, Kristen Johnston, Bryan Greenberg, Candice Bergen, Chris Pratt
+Valentine's Day|2010|Jessica Alba, Kathy Bates, Jessica Biel, Bradley Cooper, Eric Dane, Patrick Dempsey, Hector Elizondo, Jamie Foxx, Jennifer Garner, Topher Grace, Anne Hathaway, Ashton Kutcher, Queen Latifah, Shirley MacLaine, Julia Roberts, Taylor Swift
+Easy A|2010|Emma Stone, Penn Badgley, Amanda Bynes, Thomas Haden Church, Patricia Clarkson, Stanley Tucci, Lisa Kudrow
+The Help|2011|Emma Stone, Viola Davis, Octavia Spencer, Bryce Dallas Howard, Jessica Chastain, Allison Janney, Sissy Spacek
+Superbad|2007|Jonah Hill, Michael Cera, Seth Rogen, Bill Hader, Christopher Mintz-Plasse, Emma Stone
+Zombieland|2009|Woody Harrelson, Jesse Eisenberg, Emma Stone, Abigail Breslin, Bill Murray
+The Amazing Spider-Man|2012|Andrew Garfield, Emma Stone, Rhys Ifans, Denis Leary, Martin Sheen, Sally Field
+Birdman|2014|Michael Keaton, Emma Stone, Edward Norton, Naomi Watts, Zach Galifianakis, Andrea Riseborough, Amy Ryan
+Poor Things|2023|Emma Stone, Mark Ruffalo, Willem Dafoe, Ramy Youssef
+The Favourite|2018|Olivia Colman, Emma Stone, Rachel Weisz, Nicholas Hoult
+Gangster Squad|2013|Josh Brolin, Ryan Gosling, Sean Penn, Nick Nolte, Emma Stone, Giovanni Ribisi, Anthony Mackie, Michael Pena, Robert Patrick
+Aloha|2015|Bradley Cooper, Emma Stone, Rachel McAdams, Bill Murray, John Krasinski, Danny McBride, Alec Baldwin
+Cruella|2021|Emma Stone, Emma Thompson, Joel Fry, Paul Walter Hauser, Mark Strong
+The Hunger Games|2012|Jennifer Lawrence, Josh Hutcherson, Liam Hemsworth, Woody Harrelson, Elizabeth Banks, Lenny Kravitz, Stanley Tucci, Donald Sutherland
+Silver Linings Playbook|2012|Bradley Cooper, Jennifer Lawrence, Robert De Niro, Jacki Weaver, Chris Tucker, Julia Stiles
+X-Men: First Class|2011|James McAvoy, Michael Fassbender, Kevin Bacon, Jennifer Lawrence, Rose Byrne, January Jones, Nicholas Hoult, Oliver Platt
+Passengers|2016|Jennifer Lawrence, Chris Pratt, Michael Sheen, Laurence Fishburne, Andy Garcia
+Joy|2015|Jennifer Lawrence, Robert De Niro, Edgar Ramirez, Diane Ladd, Virginia Madsen, Isabella Rossellini, Bradley Cooper
+Winter's Bone|2010|Jennifer Lawrence, John Hawkes, Garret Dillahunt, Dale Dickey
+Eternal Sunshine of the Spotless Mind|2004|Jim Carrey, Kate Winslet, Kirsten Dunst, Mark Ruffalo, Elijah Wood, Tom Wilkinson
+Finding Neverland|2004|Johnny Depp, Kate Winslet, Julie Christie, Freddie Highmore, Dustin Hoffman, Radha Mitchell
+Sense and Sensibility|1995|Emma Thompson, Kate Winslet, Hugh Grant, Alan Rickman, Tom Wilkinson, Hugh Laurie
+Revolutionary Road|2008|Leonardo DiCaprio, Kate Winslet, Kathy Bates, Michael Shannon, David Harbour
+The Reader|2008|Kate Winslet, Ralph Fiennes, David Kross, Bruno Ganz
+Contagion|2011|Marion Cotillard, Matt Damon, Laurence Fishburne, Jude Law, Gwyneth Paltrow, Kate Winslet, Bryan Cranston, Jennifer Ehle
+Steve Jobs|2015|Michael Fassbender, Kate Winslet, Seth Rogen, Jeff Daniels, Michael Stuhlbarg
+Divergent|2014|Shailene Woodley, Theo James, Kate Winslet, Ashley Judd, Miles Teller, Zoe Kravitz, Ansel Elgort
+Avatar: The Way of Water|2022|Sam Worthington, Zoe Saldana, Sigourney Weaver, Stephen Lang, Kate Winslet
+Collateral Beauty|2016|Will Smith, Edward Norton, Keira Knightley, Michael Pena, Naomie Harris, Kate Winslet, Helen Mirren
+The Lord of the Rings: The Fellowship of the Ring|2001|Elijah Wood, Ian McKellen, Viggo Mortensen, Sean Astin, Cate Blanchett, Orlando Bloom, Liv Tyler, John Rhys-Davies, Sean Bean, Christopher Lee, Hugo Weaving, Ian Holm, Andy Serkis
+Elizabeth|1998|Cate Blanchett, Geoffrey Rush, Joseph Fiennes, Christopher Eccleston, Richard Attenborough
+The Aviator|2004|Leonardo DiCaprio, Cate Blanchett, Kate Beckinsale, John C. Reilly, Alec Baldwin, Alan Alda, Ian Holm, Jude Law, Gwen Stefani
+Thor: Ragnarok|2017|Chris Hemsworth, Tom Hiddleston, Cate Blanchett, Idris Elba, Jeff Goldblum, Tessa Thompson, Mark Ruffalo, Anthony Hopkins, Karl Urban
+The Curious Case of Benjamin Button|2008|Brad Pitt, Cate Blanchett, Taraji P. Henson, Julia Ormond, Tilda Swinton, Mahershala Ali, Elle Fanning
+Blue Jasmine|2013|Cate Blanchett, Alec Baldwin, Sally Hawkins, Bobby Cannavale, Louis C.K., Peter Sarsgaard
+Indiana Jones and the Kingdom of the Crystal Skull|2008|Harrison Ford, Cate Blanchett, Karen Allen, Ray Winstone, John Hurt, Jim Broadbent, Shia LaBeouf
+The Talented Mr. Ripley|1999|Matt Damon, Gwyneth Paltrow, Jude Law, Cate Blanchett, Philip Seymour Hoffman
+Babel|2006|Brad Pitt, Cate Blanchett, Gael Garcia Bernal, Rinko Kikuchi, Adriana Barraza, Elle Fanning
+The Life Aquatic with Steve Zissou|2004|Bill Murray, Owen Wilson, Cate Blanchett, Anjelica Huston, Willem Dafoe, Jeff Goldblum, Michael Gambon
+Notes on a Scandal|2006|Judi Dench, Cate Blanchett, Bill Nighy
+The Monuments Men|2014|George Clooney, Matt Damon, Bill Murray, John Goodman, Jean Dujardin, Bob Balaban, Hugh Bonneville, Cate Blanchett
+Bandits|2001|Bruce Willis, Billy Bob Thornton, Cate Blanchett
+The Gift|2000|Cate Blanchett, Giovanni Ribisi, Keanu Reeves, Katie Holmes, Greg Kinnear, Hilary Swank, J.K. Simmons
+Cinderella|2015|Cate Blanchett, Lily James, Richard Madden, Helena Bonham Carter, Stellan Skarsgard, Hayley Atwell
+Monster|2003|Charlize Theron, Christina Ricci, Bruce Dern
+Mad Max: Fury Road|2015|Tom Hardy, Charlize Theron, Nicholas Hoult, Hugh Keays-Byrne, Zoe Kravitz, Rosie Huntington-Whiteley, Riley Keough
+The Italian Job|2003|Mark Wahlberg, Charlize Theron, Edward Norton, Seth Green, Jason Statham, Donald Sutherland
+Hancock|2008|Will Smith, Charlize Theron, Jason Bateman
+The Devil's Advocate|1997|Keanu Reeves, Al Pacino, Charlize Theron, Jeffrey Jones, Craig T. Nelson, Connie Nielsen
+The Cider House Rules|1999|Tobey Maguire, Charlize Theron, Michael Caine, Paul Rudd, Delroy Lindo, Kieran Culkin
+Snow White and the Huntsman|2012|Kristen Stewart, Chris Hemsworth, Charlize Theron, Sam Claflin, Ian McShane, Nick Frost, Bob Hoskins, Ray Winstone
+Prometheus|2012|Noomi Rapace, Michael Fassbender, Guy Pearce, Idris Elba, Logan Marshall-Green, Charlize Theron
+Atomic Blonde|2017|Charlize Theron, James McAvoy, John Goodman, Sofia Boutella, Toby Jones
+Sweet November|2001|Keanu Reeves, Charlize Theron, Jason Isaacs, Greg Germann
+The Legend of Bagger Vance|2000|Will Smith, Matt Damon, Charlize Theron, Bruce McGill
+That Thing You Do!|1996|Tom Hanks, Tom Everett Scott, Liv Tyler, Steve Zahn, Johnathon Schaech, Charlize Theron, Ethan Embry
+Black Swan|2010|Natalie Portman, Mila Kunis, Vincent Cassel, Barbara Hershey, Winona Ryder
+Star Wars: Episode I - The Phantom Menace|1999|Liam Neeson, Ewan McGregor, Natalie Portman, Jake Lloyd, Ian McDiarmid, Samuel L. Jackson, Keira Knightley, Anthony Daniels
+V for Vendetta|2005|Natalie Portman, Hugo Weaving, Stephen Rea, John Hurt, Stephen Fry
+Leon: The Professional|1994|Jean Reno, Natalie Portman, Gary Oldman, Danny Aiello
+Thor|2011|Chris Hemsworth, Natalie Portman, Tom Hiddleston, Anthony Hopkins, Stellan Skarsgard, Kat Dennings, Idris Elba, Rene Russo
+Garden State|2004|Zach Braff, Natalie Portman, Peter Sarsgaard, Ian Holm
+No Strings Attached|2011|Natalie Portman, Ashton Kutcher, Kevin Kline, Cary Elwes, Greta Gerwig, Ludacris, Mindy Kaling
+Mars Attacks!|1996|Jack Nicholson, Glenn Close, Annette Bening, Pierce Brosnan, Danny DeVito, Martin Short, Sarah Jessica Parker, Michael J. Fox, Natalie Portman, Lukas Haas, Jack Black
+Jackie|2016|Natalie Portman, Peter Sarsgaard, Greta Gerwig, Billy Crudup, John Hurt
+Cast Away|2000|Tom Hanks, Helen Hunt, Nick Searcy
+The Green Mile|1999|Tom Hanks, Michael Clarke Duncan, David Morse, Bonnie Hunt, James Cromwell, Sam Rockwell, Barry Pepper, Gary Sinise
+Big|1988|Tom Hanks, Elizabeth Perkins, Robert Loggia, John Heard, Jared Rushton
+A League of Their Own|1992|Tom Hanks, Geena Davis, Madonna, Lori Petty, Rosie O'Donnell, Jon Lovitz, David Strathairn, Garry Marshall
+Toy Story|1995|Tom Hanks, Tim Allen, Don Rickles, Jim Varney, Wallace Shawn, John Ratzenberger, Annie Potts
+The Da Vinci Code|2006|Tom Hanks, Audrey Tautou, Ian McKellen, Paul Bettany, Alfred Molina, Jean Reno
+Bridge of Spies|2015|Tom Hanks, Mark Rylance, Amy Ryan, Alan Alda
+Sleepers|1996|Kevin Bacon, Robert De Niro, Dustin Hoffman, Jason Patric, Brad Pitt, Minnie Driver, Brad Renfro, Billy Crudup
+Rain Man|1988|Dustin Hoffman, Tom Cruise, Valeria Golino
+Interview with the Vampire|1994|Tom Cruise, Brad Pitt, Kirsten Dunst, Antonio Banderas, Stephen Rea, Christian Slater
+Mission: Impossible|1996|Tom Cruise, Jon Voight, Emmanuelle Beart, Henry Czerny, Jean Reno, Ving Rhames, Kristin Scott Thomas, Vanessa Redgrave
+Minority Report|2002|Tom Cruise, Colin Farrell, Samantha Morton, Max von Sydow
+The Firm|1993|Tom Cruise, Jeanne Tripplehorn, Gene Hackman, Holly Hunter, Ed Harris, Hal Holbrook, David Strathairn
+Magnolia|1999|Tom Cruise, Julianne Moore, Philip Seymour Hoffman, William H. Macy, John C. Reilly, Jason Robards, Philip Baker Hall, Alfred Molina
+Tropic Thunder|2008|Ben Stiller, Jack Black, Robert Downey Jr., Jay Baruchel, Brandon T. Jackson, Steve Coogan, Nick Nolte, Danny McBride, Tom Cruise, Matthew McConaughey
+Once Upon a Time in Hollywood|2019|Leonardo DiCaprio, Brad Pitt, Margot Robbie, Al Pacino, Kurt Russell, Margaret Qualley, Dakota Fanning, Bruce Dern, Emile Hirsch, Austin Butler
+Inglourious Basterds|2009|Brad Pitt, Christoph Waltz, Michael Fassbender, Melanie Laurent, Diane Kruger, Eli Roth, Daniel Bruhl
+12 Monkeys|1995|Bruce Willis, Madeleine Stowe, Brad Pitt, Christopher Plummer
+Troy|2004|Brad Pitt, Eric Bana, Orlando Bloom, Diane Kruger, Brian Cox, Sean Bean, Brendan Gleeson, Rose Byrne
+Burn After Reading|2008|George Clooney, Frances McDormand, Brad Pitt, John Malkovich, Tilda Swinton, J.K. Simmons
+The Big Short|2015|Christian Bale, Steve Carell, Ryan Gosling, Brad Pitt, Marisa Tomei, Margot Robbie
+The Revenant|2015|Leonardo DiCaprio, Tom Hardy, Domhnall Gleeson, Will Poulter
+Romeo + Juliet|1996|Leonardo DiCaprio, Claire Danes, John Leguizamo, Harold Perrineau, Paul Rudd, Paul Sorvino, Brian Dennehy
+What's Eating Gilbert Grape|1993|Johnny Depp, Leonardo DiCaprio, Juliette Lewis, Mary Steenburgen, John C. Reilly, Crispin Glover
+This Boy's Life|1993|Robert De Niro, Ellen Barkin, Leonardo DiCaprio, Tobey Maguire
+Marvin's Room|1996|Meryl Streep, Leonardo DiCaprio, Diane Keaton, Robert De Niro, Hume Cronyn
+American Gangster|2007|Denzel Washington, Russell Crowe, Josh Brolin, Chiwetel Ejiofor, Cuba Gooding Jr., Idris Elba
+Man on Fire|2004|Denzel Washington, Dakota Fanning, Christopher Walken, Marc Anthony, Mickey Rourke, Radha Mitchell
+Flight|2012|Denzel Washington, Don Cheadle, Kelly Reilly, John Goodman, Bruce Greenwood
+The Magnificent Seven|2016|Denzel Washington, Chris Pratt, Ethan Hawke, Vincent D'Onofrio, Peter Sarsgaard, Haley Bennett
+Safe House|2012|Denzel Washington, Ryan Reynolds, Vera Farmiga, Brendan Gleeson, Sam Shepard
+Much Ado About Nothing|1993|Kenneth Branagh, Emma Thompson, Denzel Washington, Keanu Reeves, Michael Keaton, Kate Beckinsale, Robert Sean Leonard
+I, Robot|2004|Will Smith, Bridget Moynahan, Alan Tudyk, James Cromwell, Bruce Greenwood
+Hitch|2005|Will Smith, Eva Mendes, Kevin James, Amber Valletta
+Enemy of the State|1998|Will Smith, Gene Hackman, Jon Voight, Regina King, Jason Lee, Lisa Bonet, Jack Black, Barry Pepper
+Suicide Squad|2016|Will Smith, Jared Leto, Margot Robbie, Joel Kinnaman, Viola Davis, Ben Affleck
+Air Force One|1997|Harrison Ford, Gary Oldman, Glenn Close, Wendy Crewson, William H. Macy
+Patriot Games|1992|Harrison Ford, Anne Archer, Patrick Bergin, Sean Bean, Samuel L. Jackson, James Earl Jones, Thora Birch
+Witness|1985|Harrison Ford, Kelly McGillis, Lukas Haas, Danny Glover, Viggo Mortensen
+The Devil's Own|1997|Harrison Ford, Brad Pitt, Margaret Colin, Ruben Blades
+Jackie Brown|1997|Pam Grier, Samuel L. Jackson, Robert Forster, Bridget Fonda, Michael Keaton, Robert De Niro
+Casino|1995|Robert De Niro, Sharon Stone, Joe Pesci, James Woods, Don Rickles
+Cape Fear|1991|Robert De Niro, Nick Nolte, Jessica Lange, Juliette Lewis
+Awakenings|1990|Robert De Niro, Robin Williams, Julie Kavner, Penelope Ann Miller, John Heard
+Wag the Dog|1997|Dustin Hoffman, Robert De Niro, Anne Heche, Woody Harrelson, Denis Leary, Willie Nelson, Kirsten Dunst
+Meet the Fockers|2004|Robert De Niro, Ben Stiller, Dustin Hoffman, Barbra Streisand, Blythe Danner, Teri Polo, Owen Wilson
+Joker|2019|Joaquin Phoenix, Robert De Niro, Zazie Beetz, Frances Conroy
+Syriana|2005|George Clooney, Matt Damon, Jeffrey Wright, Chris Cooper, Amanda Peet, Christopher Plummer
+Up in the Air|2009|George Clooney, Vera Farmiga, Anna Kendrick, Jason Bateman, J.K. Simmons, Zach Galifianakis
+O Brother, Where Art Thou?|2000|George Clooney, John Turturro, Tim Blake Nelson, John Goodman, Holly Hunter
+Batman & Robin|1997|Arnold Schwarzenegger, George Clooney, Chris O'Donnell, Uma Thurman, Alicia Silverstone, Michael Gough
+Dogma|1999|Ben Affleck, Matt Damon, Linda Fiorentino, Salma Hayek, Jason Lee, Alan Rickman, Chris Rock, Kevin Smith, Jason Mewes
+Invictus|2009|Morgan Freeman, Matt Damon
+Ford v Ferrari|2019|Matt Damon, Christian Bale, Jon Bernthal, Caitriona Balfe, Tracy Letts, Josh Lucas
+Oppenheimer|2023|Cillian Murphy, Emily Blunt, Matt Damon, Robert Downey Jr., Florence Pugh, Josh Hartnett, Casey Affleck, Rami Malek, Kenneth Branagh
+True Grit|2010|Jeff Bridges, Hailee Steinfeld, Matt Damon, Josh Brolin, Barry Pepper
+Donnie Brasco|1997|Al Pacino, Johnny Depp, Michael Madsen, Anne Heche
+A Nightmare on Elm Street|1984|Heather Langenkamp, Johnny Depp, Robert Englund, John Saxon, Ronee Blakley
+Chocolat|2000|Juliette Binoche, Johnny Depp, Judi Dench, Alfred Molina, Carrie-Anne Moss, Lena Olin
+Into the Woods|2014|Meryl Streep, Emily Blunt, James Corden, Anna Kendrick, Chris Pine, Johnny Depp, Christine Baranski
+Bill & Ted's Excellent Adventure|1989|Keanu Reeves, Alex Winter, George Carlin
+Something's Gotta Give|2003|Jack Nicholson, Diane Keaton, Keanu Reeves, Frances McDormand, Amanda Peet
+Parenthood|1989|Steve Martin, Mary Steenburgen, Dianne Wiest, Keanu Reeves, Joaquin Phoenix, Rick Moranis, Martha Plimpton
+Constantine|2005|Keanu Reeves, Rachel Weisz, Shia LaBeouf, Tilda Swinton, Peter Stormare
+Bram Stoker's Dracula|1992|Gary Oldman, Winona Ryder, Anthony Hopkins, Keanu Reeves, Cary Elwes, Tom Waits
+Chain Reaction|1996|Keanu Reeves, Morgan Freeman, Rachel Weisz, Fred Ward, Brian Cox
+Die Hard with a Vengeance|1995|Bruce Willis, Jeremy Irons, Samuel L. Jackson, Larry Bryggman
+Shaft|2000|Samuel L. Jackson, Vanessa Williams, Jeffrey Wright, Christian Bale, Toni Collette
+Kong: Skull Island|2017|Tom Hiddleston, Samuel L. Jackson, John Goodman, Brie Larson, John C. Reilly
+Coming to America|1988|Eddie Murphy, Arsenio Hall, James Earl Jones, John Amos, Shari Headley, Samuel L. Jackson
+Million Dollar Baby|2004|Clint Eastwood, Hilary Swank, Morgan Freeman, Anthony Mackie, Margo Martindale
+Unforgiven|1992|Clint Eastwood, Gene Hackman, Morgan Freeman, Richard Harris
+Robin Hood: Prince of Thieves|1991|Kevin Costner, Morgan Freeman, Mary Elizabeth Mastrantonio, Christian Slater, Alan Rickman
+Kiss the Girls|1997|Morgan Freeman, Ashley Judd, Cary Elwes, Tony Goldwyn
+Deep Impact|1998|Robert Duvall, Tea Leoni, Elijah Wood, Morgan Freeman, Vanessa Redgrave, Leelee Sobieski, Jon Favreau
+The Bucket List|2007|Jack Nicholson, Morgan Freeman, Sean Hayes, Rob Morrow
+Now You See Me|2013|Jesse Eisenberg, Mark Ruffalo, Woody Harrelson, Isla Fisher, Dave Franco, Melanie Laurent, Morgan Freeman, Michael Caine
+RED|2010|Bruce Willis, Morgan Freeman, John Malkovich, Helen Mirren, Mary-Louise Parker, Karl Urban, Brian Cox
+Lucky Number Slevin|2006|Josh Hartnett, Bruce Willis, Lucy Liu, Morgan Freeman, Ben Kingsley, Stanley Tucci
+The Fifth Element|1997|Bruce Willis, Milla Jovovich, Gary Oldman, Chris Tucker, Ian Holm, Luke Perry
+Sin City|2005|Bruce Willis, Mickey Rourke, Clive Owen, Jessica Alba, Benicio del Toro, Brittany Murphy, Elijah Wood, Rosario Dawson
+Moonrise Kingdom|2012|Bruce Willis, Edward Norton, Bill Murray, Frances McDormand, Tilda Swinton, Jason Schwartzman
+Zodiac|2007|Jake Gyllenhaal, Robert Downey Jr., Mark Ruffalo, Anthony Edwards, Brian Cox, Chloe Sevigny
+Chef|2014|Jon Favreau, Sofia Vergara, John Leguizamo, Scarlett Johansson, Dustin Hoffman, Robert Downey Jr., Bobby Cannavale
+Chaplin|1992|Robert Downey Jr., Geraldine Chaplin, Dan Aykroyd, Marisa Tomei, Kevin Kline, Diane Lane, Milla Jovovich, Anthony Hopkins
+Less Than Zero|1987|Andrew McCarthy, Jami Gertz, Robert Downey Jr., James Spader
+U.S. Marshals|1998|Tommy Lee Jones, Wesley Snipes, Robert Downey Jr., Joe Pantoliano, Irene Jacob
+Only You|1994|Marisa Tomei, Robert Downey Jr., Bonnie Hunt, Billy Zane, Joaquim de Almeida
+Wonder Boys|2000|Michael Douglas, Tobey Maguire, Frances McDormand, Robert Downey Jr., Katie Holmes, Rip Torn
+The Judge|2014|Robert Downey Jr., Robert Duvall, Vera Farmiga, Vincent D'Onofrio, Billy Bob Thornton
+Shakespeare in Love|1998|Gwyneth Paltrow, Joseph Fiennes, Geoffrey Rush, Colin Firth, Ben Affleck, Judi Dench, Tom Wilkinson
+Dazed and Confused|1993|Jason London, Rory Cochrane, Matthew McConaughey, Milla Jovovich, Ben Affleck, Parker Posey, Adam Goldberg
+Daredevil|2003|Ben Affleck, Jennifer Garner, Colin Farrell, Michael Clarke Duncan, Jon Favreau
+The Town|2010|Ben Affleck, Rebecca Hall, Jon Hamm, Jeremy Renner, Blake Lively, Pete Postlethwaite, Chris Cooper
+Batman v Superman: Dawn of Justice|2016|Ben Affleck, Henry Cavill, Amy Adams, Jesse Eisenberg, Diane Lane, Laurence Fishburne, Jeremy Irons, Holly Hunter, Gal Gadot
+Boiler Room|2000|Giovanni Ribisi, Vin Diesel, Nia Long, Ben Affleck, Scott Caan
+Animal House|1978|John Belushi, Tim Matheson, Karen Allen, Kevin Bacon, Tom Hulce, Donald Sutherland, Peter Riegert
+JFK|1991|Kevin Costner, Kevin Bacon, Tommy Lee Jones, Gary Oldman, Joe Pesci, Sissy Spacek, Donald Sutherland, Jack Lemmon, Walter Matthau, John Candy
+Hollow Man|2000|Elisabeth Shue, Kevin Bacon, Josh Brolin, Kim Dickens
+Wild Things|1998|Kevin Bacon, Matt Dillon, Neve Campbell, Denise Richards, Bill Murray, Theresa Russell
+Planes, Trains and Automobiles|1987|Steve Martin, John Candy, Kevin Bacon
+Rushmore|1998|Jason Schwartzman, Bill Murray, Olivia Williams, Brian Cox
+The Royal Tenenbaums|2001|Gene Hackman, Anjelica Huston, Gwyneth Paltrow, Ben Stiller, Luke Wilson, Owen Wilson, Bill Murray, Danny Glover
+Tootsie|1982|Dustin Hoffman, Jessica Lange, Teri Garr, Bill Murray, Geena Davis, Charles Durning
+Scrooged|1988|Bill Murray, Karen Allen, John Forsythe, Bobcat Goldthwait, Carol Kane
+Space Jam|1996|Michael Jordan, Wayne Knight, Theresa Randle, Bill Murray
+Garfield|2004|Breckin Meyer, Jennifer Love Hewitt, Bill Murray, Stephen Tobolowsky
+Little Shop of Horrors|1986|Rick Moranis, Ellen Greene, Steve Martin, Bill Murray, John Candy, Christopher Guest
+Aladdin|1992|Robin Williams, Scott Weinger, Linda Larkin, Jonathan Freeman, Gilbert Gottfried
+Good Morning, Vietnam|1987|Robin Williams, Forest Whitaker, Bruno Kirby, Robert Wuhl, J.T. Walsh
+The Fisher King|1991|Jeff Bridges, Robin Williams, Mercedes Ruehl, Amanda Plummer
+Insomnia|2002|Al Pacino, Robin Williams, Hilary Swank
+Night at the Museum|2006|Ben Stiller, Robin Williams, Carla Gugino, Owen Wilson, Steve Coogan, Dick Van Dyke, Mickey Rooney, Rami Malek
+The Butler|2013|Forest Whitaker, Oprah Winfrey, Cuba Gooding Jr., Terrence Howard, Robin Williams, John Cusack, Alan Rickman, Jane Fonda, James Marsden, Lenny Kravitz, Vanessa Redgrave, Liev Schreiber
+Chinatown|1974|Jack Nicholson, Faye Dunaway, John Huston
+Terms of Endearment|1983|Shirley MacLaine, Debra Winger, Jack Nicholson, Jeff Daniels, John Lithgow, Danny DeVito
+Anger Management|2003|Adam Sandler, Jack Nicholson, Marisa Tomei, Luis Guzman, John Turturro, Woody Harrelson, Heather Graham
+About Schmidt|2002|Jack Nicholson, Hope Davis, Dermot Mulroney, Kathy Bates
+How Do You Know|2010|Reese Witherspoon, Owen Wilson, Paul Rudd, Jack Nicholson
+Drive|2011|Ryan Gosling, Carey Mulligan, Bryan Cranston, Albert Brooks, Oscar Isaac, Christina Hendricks, Ron Perlman
+The Ides of March|2011|Ryan Gosling, George Clooney, Philip Seymour Hoffman, Paul Giamatti, Marisa Tomei, Evan Rachel Wood
+Murder by Numbers|2002|Sandra Bullock, Ben Chaplin, Ryan Gosling, Michael Pitt
+The Nice Guys|2016|Russell Crowe, Ryan Gosling, Margaret Qualley, Kim Basinger, Angourie Rice
+The Fall Guy|2024|Ryan Gosling, Emily Blunt, Aaron Taylor-Johnson, Hannah Waddingham, Winston Duke
+First Man|2018|Ryan Gosling, Claire Foy, Jason Clarke, Kyle Chandler, Corey Stoll
+The Fighter|2010|Mark Wahlberg, Christian Bale, Amy Adams, Melissa Leo
+3:10 to Yuma|2007|Russell Crowe, Christian Bale, Logan Lerman, Ben Foster, Peter Fonda, Gretchen Mol
+Vice|2018|Christian Bale, Amy Adams, Steve Carell, Sam Rockwell, Tyler Perry
+Empire of the Sun|1987|Christian Bale, John Malkovich, Miranda Richardson, Joe Pantoliano, Ben Stiller
+Newsies|1992|Christian Bale, Bill Pullman, Robert Duvall, Ann-Margret, David Moscow
+Public Enemies|2009|Johnny Depp, Christian Bale, Marion Cotillard, Billy Crudup, Channing Tatum
+Thor: Love and Thunder|2022|Chris Hemsworth, Natalie Portman, Christian Bale, Tessa Thompson, Taika Waititi, Russell Crowe
+Australia|2008|Nicole Kidman, Hugh Jackman, David Wenham, Bryan Brown
+Prisoners|2013|Hugh Jackman, Jake Gyllenhaal, Viola Davis, Terrence Howard, Maria Bello, Melissa Leo, Paul Dano
+Van Helsing|2004|Hugh Jackman, Kate Beckinsale, Richard Roxburgh, David Wenham
+Real Steel|2011|Hugh Jackman, Dakota Goyo, Evangeline Lilly, Anthony Mackie
+Scoop|2006|Scarlett Johansson, Hugh Jackman, Woody Allen, Ian McShane
+The Fountain|2006|Hugh Jackman, Rachel Weisz, Ellen Burstyn
+Uncut Gems|2019|Adam Sandler, Lakeith Stanfield, Julia Fox, Kevin Garnett, Idina Menzel, Eric Bogosian
+Click|2006|Adam Sandler, Kate Beckinsale, Christopher Walken, David Hasselhoff, Henry Winkler, Sean Astin
+Spanglish|2004|Adam Sandler, Tea Leoni, Paz Vega, Cloris Leachman
+The Waterboy|1998|Adam Sandler, Kathy Bates, Henry Winkler, Fairuza Balk, Jerry Reed
+Billy Madison|1995|Adam Sandler, Darren McGavin, Bridgette Wilson, Bradley Whitford, Steve Buscemi
+Murder Mystery|2019|Adam Sandler, Jennifer Aniston, Luke Evans, Gemma Arterton
+Hustle|2022|Adam Sandler, Queen Latifah, Ben Foster, Juancho Hernangomez, Robert Duvall
+Liar Liar|1997|Jim Carrey, Maura Tierney, Jennifer Tilly, Cary Elwes, Justin Cooper
+Twister|1996|Helen Hunt, Bill Paxton, Cary Elwes, Jami Gertz, Philip Seymour Hoffman, Lois Smith
+Saw|2004|Cary Elwes, Leigh Whannell, Danny Glover, Monica Potter, Michael Emerson, Tobin Bell
+Robin Hood: Men in Tights|1993|Cary Elwes, Richard Lewis, Roger Rees, Amy Yasbeck, Dave Chappelle
+Hot Shots!|1991|Charlie Sheen, Cary Elwes, Valeria Golino, Lloyd Bridges, Jon Cryer
+Fear|1996|Mark Wahlberg, Reese Witherspoon, William Petersen, Amy Brenneman, Alyssa Milano
+Boogie Nights|1997|Mark Wahlberg, Julianne Moore, Burt Reynolds, Don Cheadle, John C. Reilly, William H. Macy, Heather Graham, Philip Seymour Hoffman, Luis Guzman, Alfred Molina
+Ted|2012|Mark Wahlberg, Mila Kunis, Seth MacFarlane, Joel McHale, Giovanni Ribisi
+Three Kings|1999|George Clooney, Mark Wahlberg, Ice Cube, Spike Jonze, Nora Dunn
+Planet of the Apes|2001|Mark Wahlberg, Tim Roth, Helena Bonham Carter, Michael Clarke Duncan, Paul Giamatti, Estella Warren
+Shooter|2007|Mark Wahlberg, Michael Pena, Danny Glover, Kate Mara, Ned Beatty
+The Other Guys|2010|Will Ferrell, Mark Wahlberg, Eva Mendes, Michael Keaton, Steve Coogan, Samuel L. Jackson, Dwayne Johnson
+Daddy's Home|2015|Will Ferrell, Mark Wahlberg, Linda Cardellini, Thomas Haden Church
+Renaissance Man|1994|Danny DeVito, Gregory Hines, Mark Wahlberg, James Remar
+Date Night|2010|Steve Carell, Tina Fey, Mark Wahlberg, Taraji P. Henson, James Franco, Mila Kunis
+2 Guns|2013|Denzel Washington, Mark Wahlberg, Paula Patton, Bill Paxton, James Marsden, Edward James Olmos
+Broken City|2013|Mark Wahlberg, Russell Crowe, Catherine Zeta-Jones, Barry Pepper, Kyle Chandler
+Patriots Day|2016|Mark Wahlberg, Kevin Bacon, John Goodman, J.K. Simmons, Michelle Monaghan
+The Lovely Bones|2009|Mark Wahlberg, Rachel Weisz, Susan Sarandon, Stanley Tucci, Saoirse Ronan, Michael Imperioli
+Beauty and the Beast|2017|Emma Watson, Dan Stevens, Luke Evans, Kevin Kline, Josh Gad, Ewan McGregor, Stanley Tucci, Ian McKellen, Emma Thompson
+Harry Potter and the Sorcerer's Stone|2001|Daniel Radcliffe, Rupert Grint, Emma Watson, Robbie Coltrane, Maggie Smith, Alan Rickman, Richard Harris
+Harry Potter and the Prisoner of Azkaban|2004|Daniel Radcliffe, Rupert Grint, Emma Watson, Gary Oldman, Emma Thompson, David Thewlis, Alan Rickman, Maggie Smith, Michael Gambon
+The Lord of the Rings: The Return of the King|2003|Elijah Wood, Ian McKellen, Viggo Mortensen, Sean Astin, Cate Blanchett, Orlando Bloom, Liv Tyler, Andy Serkis, Miranda Otto, Karl Urban, David Wenham
+Grease|1978|John Travolta, Olivia Newton-John, Stockard Channing, Jeff Conaway
+Face/Off|1997|John Travolta, Nicolas Cage, Joan Allen, Gina Gershon
+Get Shorty|1995|John Travolta, Gene Hackman, Rene Russo, Danny DeVito, Dennis Farina, James Gandolfini
+Michael|1996|John Travolta, Andie MacDowell, William Hurt, Bob Hoskins
+Phenomenon|1996|John Travolta, Kyra Sedgwick, Forest Whitaker, Robert Duvall
+Look Who's Talking|1989|John Travolta, Kirstie Alley, Olympia Dukakis, Bruce Willis
+Primary Colors|1998|John Travolta, Emma Thompson, Kathy Bates, Billy Bob Thornton, Larry Hagman
+Dirty Dancing|1987|Jennifer Grey, Patrick Swayze, Jerry Orbach, Cynthia Rhodes
+The Outsiders|1983|C. Thomas Howell, Ralph Macchio, Matt Dillon, Patrick Swayze, Rob Lowe, Emilio Estevez, Tom Cruise, Diane Lane
+The Breakfast Club|1985|Emilio Estevez, Judd Nelson, Molly Ringwald, Anthony Michael Hall, Ally Sheedy
+Pretty in Pink|1986|Molly Ringwald, Jon Cryer, Andrew McCarthy, James Spader, Harry Dean Stanton, Annie Potts
+Weird Science|1985|Anthony Michael Hall, Kelly LeBrock, Ilan Mitchell-Smith, Bill Paxton, Robert Downey Jr.
+Risky Business|1983|Tom Cruise, Rebecca De Mornay, Joe Pantoliano, Curtis Armstrong
+Cocktail|1988|Tom Cruise, Bryan Brown, Elisabeth Shue
+Born on the Fourth of July|1989|Tom Cruise, Willem Dafoe, Kyra Sedgwick, Raymond J. Barry
+The Color of Money|1986|Paul Newman, Tom Cruise, Mary Elizabeth Mastrantonio, Helen Shaver, John Turturro
+War of the Worlds|2005|Tom Cruise, Dakota Fanning, Tim Robbins, Miranda Otto, Justin Chatwin
+Collateral|2004|Tom Cruise, Jamie Foxx, Jada Pinkett Smith, Mark Ruffalo, Javier Bardem
+The Last Samurai|2003|Tom Cruise, Ken Watanabe, Timothy Spall, Billy Connolly
+Edge of Tomorrow|2014|Tom Cruise, Emily Blunt, Bill Paxton, Brendan Gleeson
+Oblivion|2013|Tom Cruise, Morgan Freeman, Olga Kurylenko, Andrea Riseborough
+Splash|1984|Tom Hanks, Daryl Hannah, Eugene Levy, John Candy
+Turner & Hooch|1989|Tom Hanks, Mare Winningham, Craig T. Nelson, Reginald VelJohnson
+The 'Burbs|1989|Tom Hanks, Bruce Dern, Carrie Fisher, Rick Ducommun, Corey Feldman
+The Money Pit|1986|Tom Hanks, Shelley Long, Alexander Godunov, Joe Mantegna
+Road to Perdition|2002|Tom Hanks, Paul Newman, Jude Law, Daniel Craig, Jennifer Jason Leigh, Stanley Tucci
+The Terminal|2004|Tom Hanks, Catherine Zeta-Jones, Stanley Tucci, Diego Luna, Zoe Saldana
+Captain Phillips|2013|Tom Hanks, Barkhad Abdi
+Elvis|2022|Austin Butler, Tom Hanks, Olivia DeJonge, Kodi Smit-McPhee
+Saving Mr. Banks|2013|Emma Thompson, Tom Hanks, Paul Giamatti, Jason Schwartzman, Colin Farrell, Bradley Whitford
+Sully|2016|Tom Hanks, Aaron Eckhart, Laura Linney
+Extremely Loud & Incredibly Close|2011|Tom Hanks, Sandra Bullock, Thomas Horn, Max von Sydow, Viola Davis, John Goodman, Jeffrey Wright
+A River Runs Through It|1992|Craig Sheffer, Brad Pitt, Tom Skerritt, Brenda Blethyn, Emily Lloyd
+Legends of the Fall|1994|Brad Pitt, Anthony Hopkins, Aidan Quinn, Julia Ormond, Henry Thomas
+Meet Joe Black|1998|Brad Pitt, Anthony Hopkins, Claire Forlani, Marcia Gay Harden, Jake Weber
+Kalifornia|1993|Brad Pitt, Juliette Lewis, David Duchovny, Michelle Forbes
+True Romance|1993|Christian Slater, Patricia Arquette, Dennis Hopper, Val Kilmer, Gary Oldman, Brad Pitt, Christopher Walken, Samuel L. Jackson
+Snatch|2000|Benicio del Toro, Dennis Farina, Vinnie Jones, Brad Pitt, Jason Statham
+Spy Game|2001|Robert Redford, Brad Pitt, Catherine McCormack
+World War Z|2013|Brad Pitt, Mireille Enos, Daniella Kertesz
+Fury|2014|Brad Pitt, Shia LaBeouf, Logan Lerman, Michael Pena, Jon Bernthal
+Ad Astra|2019|Brad Pitt, Tommy Lee Jones, Ruth Negga, Liv Tyler, Donald Sutherland
+Blood Diamond|2006|Leonardo DiCaprio, Jennifer Connelly, Djimon Hounsou
+Shutter Island|2010|Leonardo DiCaprio, Mark Ruffalo, Ben Kingsley, Michelle Williams, Max von Sydow, Emily Mortimer
+The Great Gatsby|2013|Leonardo DiCaprio, Tobey Maguire, Carey Mulligan, Joel Edgerton, Isla Fisher
+The Beach|2000|Leonardo DiCaprio, Tilda Swinton, Virginie Ledoyen, Guillaume Canet
+The Quick and the Dead|1995|Sharon Stone, Gene Hackman, Russell Crowe, Leonardo DiCaprio
+Body of Lies|2008|Leonardo DiCaprio, Russell Crowe, Mark Strong
+The Preacher's Wife|1996|Denzel Washington, Whitney Houston, Courtney B. Vance, Jenifer Lewis
+The Equalizer|2014|Denzel Washington, Marton Csokas, Chloe Grace Moretz, David Harbour, Melissa Leo
+Unstoppable|2010|Denzel Washington, Chris Pine, Rosario Dawson
+The Book of Eli|2010|Denzel Washington, Gary Oldman, Mila Kunis, Jennifer Beals
+Deja Vu|2006|Denzel Washington, Paula Patton, Val Kilmer, Jim Caviezel
+Virtuosity|1995|Denzel Washington, Russell Crowe, Kelly Lynch
+Crimson Tide|1995|Denzel Washington, Gene Hackman, James Gandolfini, Viggo Mortensen, Matt Craven
+Wild Wild West|1999|Will Smith, Kevin Kline, Kenneth Branagh, Salma Hayek
+Men in Black 3|2012|Will Smith, Tommy Lee Jones, Josh Brolin, Emma Thompson, Jemaine Clement
+I Am Legend|2007|Will Smith, Alice Braga, Charlie Tahan
+Ali|2001|Will Smith, Jamie Foxx, Jon Voight, Mario Van Peebles
+Focus|2015|Will Smith, Margot Robbie, Rodrigo Santoro
+Seven Pounds|2008|Will Smith, Rosario Dawson, Woody Harrelson, Michael Ealy, Barry Pepper
+Indiana Jones and the Last Crusade|1989|Harrison Ford, Sean Connery, Denholm Elliott, John Rhys-Davies, Alison Doody, River Phoenix
+American Graffiti|1973|Richard Dreyfuss, Ron Howard, Paul Le Mat, Charles Martin Smith, Cindy Williams, Harrison Ford
+Six Days Seven Nights|1998|Harrison Ford, Anne Heche, David Schwimmer
+Sabrina|1995|Harrison Ford, Julia Ormond, Greg Kinnear
+Presumed Innocent|1990|Harrison Ford, Brian Dennehy, Raul Julia, Bonnie Bedelia, Greta Scacchi
+Cowboys & Aliens|2011|Daniel Craig, Harrison Ford, Olivia Wilde, Sam Rockwell
+The Untouchables|1987|Kevin Costner, Sean Connery, Andy Garcia, Robert De Niro, Charles Martin Smith
+Analyze This|1999|Robert De Niro, Billy Crystal, Lisa Kudrow, Chazz Palminteri
+Ronin|1998|Robert De Niro, Jean Reno, Natascha McElhone, Stellan Skarsgard, Sean Bean, Jonathan Pryce
+The Score|2001|Robert De Niro, Edward Norton, Marlon Brando, Angela Bassett
+Limitless|2011|Bradley Cooper, Robert De Niro, Abbie Cornish
+The Irishman|2019|Robert De Niro, Al Pacino, Joe Pesci, Harvey Keitel, Ray Romano, Bobby Cannavale, Anna Paquin
+Cop Land|1997|Sylvester Stallone, Harvey Keitel, Ray Liotta, Robert De Niro
+New Year's Eve|2011|Halle Berry, Jessica Biel, Jon Bon Jovi, Abigail Breslin, Robert De Niro, Josh Duhamel, Zac Efron, Hector Elizondo, Katherine Heigl, Ashton Kutcher, Lea Michele, Sarah Jessica Parker, Michelle Pfeiffer, Hilary Swank, Sofia Vergara
+Rounders|1998|Matt Damon, Edward Norton, John Turturro, Famke Janssen, John Malkovich, Gretchen Mol
+School Ties|1992|Brendan Fraser, Matt Damon, Chris O'Donnell, Ben Affleck
+The Rainmaker|1997|Matt Damon, Claire Danes, Jon Voight, Danny DeVito, Mickey Rourke
+The Adjustment Bureau|2011|Matt Damon, Emily Blunt, Anthony Mackie, John Slattery, Terence Stamp
+The Informant!|2009|Matt Damon, Scott Bakula, Joel McHale, Melanie Lynskey
+From Dusk Till Dawn|1996|George Clooney, Quentin Tarantino, Harvey Keitel, Juliette Lewis, Salma Hayek
+Out of Sight|1998|George Clooney, Jennifer Lopez, Ving Rhames, Don Cheadle, Dennis Farina, Albert Brooks
+Michael Clayton|2007|George Clooney, Tom Wilkinson, Tilda Swinton, Sydney Pollack
+The Descendants|2011|George Clooney, Shailene Woodley, Judy Greer, Matthew Lillard
+Intolerable Cruelty|2003|George Clooney, Catherine Zeta-Jones, Geoffrey Rush, Cedric the Entertainer, Billy Bob Thornton
+Ticket to Paradise|2022|George Clooney, Julia Roberts, Kaitlyn Dever, Billie Lourd
+Money Monster|2016|George Clooney, Julia Roberts, Jack O'Connell, Dominic West
+Sleepy Hollow|1999|Johnny Depp, Christina Ricci, Miranda Richardson, Michael Gambon, Christopher Walken, Casper Van Dien
+Blow|2001|Johnny Depp, Penelope Cruz, Ray Liotta, Franka Potente, Rachel Griffiths
+Fear and Loathing in Las Vegas|1998|Johnny Depp, Benicio del Toro, Tobey Maguire, Christina Ricci
+Cry-Baby|1990|Johnny Depp, Amy Locane, Ricki Lake, Traci Lords, Iggy Pop
+Secret Window|2004|Johnny Depp, John Turturro, Maria Bello, Timothy Hutton
+Murder on the Orient Express|2017|Kenneth Branagh, Penelope Cruz, Willem Dafoe, Judi Dench, Johnny Depp, Josh Gad, Michelle Pfeiffer, Daisy Ridley, Olivia Colman
+A Walk in the Clouds|1995|Keanu Reeves, Aitana Sanchez-Gijon, Anthony Quinn, Giancarlo Giannini
+My Own Private Idaho|1991|River Phoenix, Keanu Reeves
+The Replacements|2000|Keanu Reeves, Gene Hackman, Brooke Langton, Jon Favreau
+Snakes on a Plane|2006|Samuel L. Jackson, Julianna Margulies, Nathan Phillips
+The Long Kiss Goodnight|1996|Geena Davis, Samuel L. Jackson, Brian Cox
+Deep Blue Sea|1999|Thomas Jane, Saffron Burrows, Samuel L. Jackson, LL Cool J, Stellan Skarsgard
+Kingsman: The Secret Service|2014|Colin Firth, Taron Egerton, Samuel L. Jackson, Mark Strong, Michael Caine
+The Hateful Eight|2015|Samuel L. Jackson, Kurt Russell, Jennifer Jason Leigh, Walton Goggins, Tim Roth, Michael Madsen, Bruce Dern
+Captain Marvel|2019|Brie Larson, Samuel L. Jackson, Ben Mendelsohn, Jude Law, Annette Bening
+The Incredibles|2004|Craig T. Nelson, Holly Hunter, Samuel L. Jackson, Jason Lee
+Along Came a Spider|2001|Morgan Freeman, Monica Potter, Michael Wincott
+The Sum of All Fears|2002|Ben Affleck, Morgan Freeman, James Cromwell, Liev Schreiber, Bridget Moynahan
+Evan Almighty|2007|Steve Carell, Morgan Freeman, Lauren Graham, John Goodman, Wanda Sykes
+Olympus Has Fallen|2013|Gerard Butler, Aaron Eckhart, Morgan Freeman, Angela Bassett
+Looper|2012|Joseph Gordon-Levitt, Bruce Willis, Emily Blunt, Paul Dano, Jeff Daniels
+The Whole Nine Yards|2000|Bruce Willis, Matthew Perry, Rosanna Arquette, Michael Clarke Duncan, Natasha Henstridge, Amanda Peet
+The Jackal|1997|Bruce Willis, Richard Gere, Sidney Poitier, Diane Venora
+Avengers: Infinity War|2018|Robert Downey Jr., Chris Hemsworth, Mark Ruffalo, Chris Evans, Scarlett Johansson, Benedict Cumberbatch, Don Cheadle, Tom Holland, Josh Brolin, Chris Pratt, Zoe Saldana, Elizabeth Olsen, Anthony Mackie
+Captain America: The Winter Soldier|2014|Chris Evans, Scarlett Johansson, Sebastian Stan, Anthony Mackie, Robert Redford, Samuel L. Jackson, Cobie Smulders
+Spider-Man: Homecoming|2017|Tom Holland, Michael Keaton, Robert Downey Jr., Marisa Tomei, Jon Favreau, Zendaya, Donald Glover
+Due Date|2010|Robert Downey Jr., Zach Galifianakis, Michelle Monaghan, Jamie Foxx
+Kiss Kiss Bang Bang|2005|Robert Downey Jr., Val Kilmer, Michelle Monaghan
+Natural Born Killers|1994|Woody Harrelson, Juliette Lewis, Robert Downey Jr., Tommy Lee Jones, Tom Sizemore
+Bounce|2000|Ben Affleck, Gwyneth Paltrow, Natasha Henstridge
+Chasing Amy|1997|Ben Affleck, Joey Lauren Adams, Jason Lee, Jason Mewes, Kevin Smith
+Mallrats|1995|Shannen Doherty, Jeremy London, Jason Lee, Claire Forlani, Ben Affleck, Joey Lauren Adams, Jason Mewes, Kevin Smith
+Changing Lanes|2002|Ben Affleck, Samuel L. Jackson, Toni Collette, Sydney Pollack, Amanda Peet
+Reindeer Games|2000|Ben Affleck, Charlize Theron, Gary Sinise
+Forces of Nature|1999|Sandra Bullock, Ben Affleck, Maura Tierney, Steve Zahn
+Stir of Echoes|1999|Kevin Bacon, Kathryn Erbe, Illeana Douglas
+The Woodsman|2004|Kevin Bacon, Kyra Sedgwick, Eve
+Diner|1982|Steve Guttenberg, Daniel Stern, Mickey Rourke, Kevin Bacon, Ellen Barkin
+What About Bob?|1991|Bill Murray, Richard Dreyfuss, Julie Hagerty
+Stripes|1981|Bill Murray, Harold Ramis, Warren Oates, John Candy
+Kingpin|1996|Woody Harrelson, Randy Quaid, Vanessa Angel, Bill Murray
+Hocus Pocus|1993|Bette Midler, Sarah Jessica Parker, Kathy Najimy, Omri Katz, Thora Birch
+Patch Adams|1998|Robin Williams, Monica Potter, Philip Seymour Hoffman, Peter Coyote
+Flubber|1997|Robin Williams, Marcia Gay Harden, Christopher McDonald, Clancy Brown
+Popeye|1980|Robin Williams, Shelley Duvall
+One Hour Photo|2002|Robin Williams, Connie Nielsen, Michael Vartan
+Nine Months|1995|Hugh Grant, Julianne Moore, Tom Arnold, Joan Cusack, Jeff Goldblum, Robin Williams
+Prizzi's Honor|1985|Jack Nicholson, Kathleen Turner, Anjelica Huston
+Easy Rider|1969|Peter Fonda, Dennis Hopper, Jack Nicholson
+Fracture|2007|Anthony Hopkins, Ryan Gosling, Rosamund Pike, David Strathairn
+The Place Beyond the Pines|2012|Ryan Gosling, Bradley Cooper, Eva Mendes, Ray Liotta, Mahershala Ali
+Terminator Salvation|2009|Christian Bale, Sam Worthington, Anton Yelchin, Bryce Dallas Howard, Helena Bonham Carter
+Someone Like You|2001|Ashley Judd, Greg Kinnear, Hugh Jackman, Marisa Tomei, Ellen Barkin
+Mr. Deeds|2002|Adam Sandler, Winona Ryder, John Turturro, Steve Buscemi
+The Longest Yard|2005|Adam Sandler, Chris Rock, Burt Reynolds, Nelly, James Cromwell
+Little Nicky|2000|Adam Sandler, Patricia Arquette, Harvey Keitel, Rhys Ifans, Reese Witherspoon
+Blended|2014|Adam Sandler, Drew Barrymore, Joel McHale, Terry Crews
+Funny People|2009|Adam Sandler, Seth Rogen, Leslie Mann, Eric Bana, Jonah Hill, Jason Schwartzman
+To Die For|1995|Nicole Kidman, Matt Dillon, Joaquin Phoenix, Casey Affleck, Illeana Douglas
+Dead Calm|1989|Nicole Kidman, Sam Neill, Billy Zane
+The Stepford Wives|2004|Nicole Kidman, Matthew Broderick, Bette Midler, Christopher Walken, Glenn Close, Faith Hill
+Lion|2016|Dev Patel, Nicole Kidman, Rooney Mara, David Wenham
+The Golden Compass|2007|Nicole Kidman, Dakota Blue Richards, Daniel Craig, Sam Elliott, Eva Green, Ian McKellen
+Malice|1993|Alec Baldwin, Nicole Kidman, Bill Pullman, Bebe Neuwirth, Gwyneth Paltrow
+Toys|1992|Robin Williams, Michael Gambon, Joan Cusack, Robin Wright, LL Cool J
+Mystic Pizza|1988|Annabeth Gish, Julia Roberts, Lili Taylor, Vincent D'Onofrio, Matt Damon
+Sleeping with the Enemy|1991|Julia Roberts, Patrick Bergin, Kevin Anderson
+Mona Lisa Smile|2003|Julia Roberts, Kirsten Dunst, Julia Stiles, Maggie Gyllenhaal, Ginnifer Goodwin, Dominic West, Marcia Gay Harden
+Eat Pray Love|2010|Julia Roberts, Javier Bardem, James Franco, Richard Jenkins, Viola Davis
+Mirror Mirror|2012|Julia Roberts, Lily Collins, Armie Hammer, Nathan Lane, Sean Bean
+I Love Trouble|1994|Julia Roberts, Nick Nolte
+It's Complicated|2009|Meryl Streep, Alec Baldwin, Steve Martin, John Krasinski, Lake Bell
+Julie & Julia|2009|Meryl Streep, Amy Adams, Stanley Tucci, Chris Messina
+Doubt|2008|Meryl Streep, Philip Seymour Hoffman, Amy Adams, Viola Davis
+The Bridges of Madison County|1995|Clint Eastwood, Meryl Streep
+The Net|1995|Sandra Bullock, Jeremy Northam, Dennis Miller
+Hope Floats|1998|Sandra Bullock, Harry Connick Jr., Gena Rowlands, Mae Whitman
+28 Days|2000|Sandra Bullock, Viggo Mortensen, Dominic West, Steve Buscemi, Elizabeth Perkins
+The Heat|2013|Sandra Bullock, Melissa McCarthy, Michael Rapaport, Marlon Wayans
+Speed 2: Cruise Control|1997|Sandra Bullock, Jason Patric, Willem Dafoe
+Being John Malkovich|1999|John Cusack, Cameron Diaz, Catherine Keener, John Malkovich
+Bad Teacher|2011|Cameron Diaz, Justin Timberlake, Jason Segel
+The Other Woman|2014|Cameron Diaz, Leslie Mann, Kate Upton, Don Johnson
+What Happens in Vegas|2008|Cameron Diaz, Ashton Kutcher, Queen Latifah, Dennis Farina
+French Kiss|1995|Meg Ryan, Kevin Kline, Timothy Hutton, Jean Reno
+When a Man Loves a Woman|1994|Andy Garcia, Meg Ryan, Lauren Tom, Philip Seymour Hoffman
+The Doors|1991|Val Kilmer, Meg Ryan, Kyle MacLachlan, Kevin Dillon, Frank Whaley, Billy Idol
+The Women|2008|Meg Ryan, Annette Bening, Eva Mendes, Debra Messing, Jada Pinkett Smith, Bette Midler
+Grease 2|1982|Maxwell Caulfield, Michelle Pfeiffer, Adrian Zmed
+The Fabulous Baker Boys|1989|Jeff Bridges, Beau Bridges, Michelle Pfeiffer, Jennifer Tilly
+A Thousand Acres|1997|Michelle Pfeiffer, Jessica Lange, Jennifer Jason Leigh, Jason Robards, Colin Firth
+Striptease|1996|Demi Moore, Burt Reynolds, Armand Assante, Ving Rhames
+Now and Then|1995|Christina Ricci, Thora Birch, Rosie O'Donnell, Melanie Griffith, Demi Moore, Rita Wilson
+Gorillas in the Mist|1988|Sigourney Weaver, Bryan Brown, Julie Harris
+The Village|2004|Joaquin Phoenix, Bryce Dallas Howard, Adrien Brody, William Hurt, Sigourney Weaver, Judy Greer
+Baby Mama|2008|Tina Fey, Amy Poehler, Greg Kinnear, Dax Shepard, Steve Martin, Sigourney Weaver
+Freaky Friday|1976|Barbara Harris, Jodie Foster
+The Accused|1988|Jodie Foster, Kelly McGillis
+Little Man Tate|1991|Jodie Foster, Dianne Wiest, Harry Connick Jr.
+The Banger Sisters|2002|Susan Sarandon, Goldie Hawn, Geoffrey Rush
+Shall We Dance?|2004|Richard Gere, Jennifer Lopez, Susan Sarandon, Stanley Tucci
+Tammy|2014|Melissa McCarthy, Susan Sarandon, Allison Janney, Dan Aykroyd, Kathy Bates
+Jumpin' Jack Flash|1986|Whoopi Goldberg, Stephen Collins, Carol Kane, Annie Potts
+Corrina, Corrina|1994|Whoopi Goldberg, Ray Liotta, Tina Majorino, Joan Cusack
+Sister Act 2: Back in the Habit|1993|Whoopi Goldberg, Kathy Najimy, Maggie Smith, James Coburn, Lauryn Hill
+Gothika|2003|Halle Berry, Robert Downey Jr., Penelope Cruz, Charles S. Dutton
+The Flintstones|1994|John Goodman, Elizabeth Perkins, Rick Moranis, Rosie O'Donnell, Halle Berry, Kyle MacLachlan
+Bulworth|1998|Warren Beatty, Halle Berry, Don Cheadle, Oliver Platt
+Hackers|1995|Jonny Lee Miller, Angelina Jolie, Matthew Lillard, Fisher Stevens
+Alexander|2004|Colin Farrell, Angelina Jolie, Val Kilmer, Jared Leto, Anthony Hopkins
+Eternals|2021|Gemma Chan, Richard Madden, Kumail Nanjiani, Salma Hayek, Angelina Jolie, Kit Harington
+Wild|2014|Reese Witherspoon, Laura Dern
+Mud|2012|Matthew McConaughey, Reese Witherspoon, Tye Sheridan, Sam Shepard, Michael Shannon
+Firestarter|1984|David Keith, Drew Barrymore, Martin Sheen, George C. Scott
+Riding in Cars with Boys|2001|Drew Barrymore, Steve Zahn, Brittany Murphy, James Woods
+Mad Love|1995|Chris O'Donnell, Drew Barrymore
+Fever Pitch|2005|Drew Barrymore, Jimmy Fallon
+Her|2013|Joaquin Phoenix, Scarlett Johansson, Amy Adams, Rooney Mara, Olivia Wilde, Chris Pratt
+Ghost World|2001|Thora Birch, Scarlett Johansson, Steve Buscemi
+The Island|2005|Ewan McGregor, Scarlett Johansson, Djimon Hounsou, Sean Bean, Steve Buscemi, Michael Clarke Duncan
+Vicky Cristina Barcelona|2008|Scarlett Johansson, Penelope Cruz, Javier Bardem, Rebecca Hall
+Black Widow|2021|Scarlett Johansson, Florence Pugh, David Harbour, Rachel Weisz, Ray Winstone
+Rachel Getting Married|2008|Anne Hathaway, Rosemarie DeWitt, Bill Irwin, Debra Winger
+Becoming Jane|2007|Anne Hathaway, James McAvoy, Julie Walters, James Cromwell, Maggie Smith
+Ella Enchanted|2004|Anne Hathaway, Hugh Dancy, Cary Elwes, Minnie Driver, Vivica A. Fox
+Magic in the Moonlight|2014|Colin Firth, Emma Stone, Marcia Gay Harden
+Battle of the Sexes|2017|Emma Stone, Steve Carell, Andrea Riseborough, Bill Pullman, Sarah Silverman
+Friends with Benefits|2011|Justin Timberlake, Mila Kunis, Patricia Clarkson, Woody Harrelson, Emma Stone, Richard Jenkins
+No Hard Feelings|2023|Jennifer Lawrence, Andrew Barth Feldman, Matthew Broderick
+Red Sparrow|2018|Jennifer Lawrence, Joel Edgerton, Matthias Schoenaerts, Charlotte Rampling, Jeremy Irons
+Quills|2000|Geoffrey Rush, Kate Winslet, Joaquin Phoenix, Michael Caine
+Little Children|2006|Kate Winslet, Patrick Wilson, Jennifer Connelly, Jackie Earle Haley
+The Life of David Gale|2003|Kevin Spacey, Kate Winslet, Laura Linney
+Ammonite|2020|Kate Winslet, Saoirse Ronan
+Carol|2015|Cate Blanchett, Rooney Mara, Sarah Paulson, Kyle Chandler
+I'm Not There|2007|Christian Bale, Cate Blanchett, Richard Gere, Heath Ledger, Ben Whishaw, Julianne Moore, Michelle Williams
+Hanna|2011|Saoirse Ronan, Eric Bana, Cate Blanchett
+Robin Hood|2010|Russell Crowe, Cate Blanchett, William Hurt, Mark Strong, Max von Sydow, Oscar Isaac
+Nightmare Alley|2021|Bradley Cooper, Cate Blanchett, Toni Collette, Willem Dafoe, Rooney Mara, Ron Perlman, Richard Jenkins
+Mighty Joe Young|1998|Bill Paxton, Charlize Theron
+The Astronaut's Wife|1999|Johnny Depp, Charlize Theron, Joe Morton
+A Million Ways to Die in the West|2014|Seth MacFarlane, Charlize Theron, Amanda Seyfried, Liam Neeson, Neil Patrick Harris
+Long Shot|2019|Seth Rogen, Charlize Theron
+Beautiful Girls|1996|Matt Dillon, Natalie Portman, Uma Thurman, Timothy Hutton, Rosie O'Donnell, Mira Sorvino
+Anywhere But Here|1999|Susan Sarandon, Natalie Portman, Bonnie Bedelia
+Brothers|2009|Tobey Maguire, Jake Gyllenhaal, Natalie Portman, Sam Shepard, Carey Mulligan
+Annihilation|2018|Natalie Portman, Jennifer Jason Leigh, Tessa Thompson, Oscar Isaac`;
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('linkem-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('linkem-'+k,JSON.stringify(v))}catch{}}};
+const STARS=[...ACTORS,...ACTRESSES], isF=n=>ACTRESSES.includes(n);
+const MOV=LIBRARY.split('\n').map(l=>{const[t,y,c]=l.split('|');return{t,y:+y,c:c.split(', ')}});
+const PEOPLE=[...new Set(MOV.flatMap(m=>m.c))].sort();
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9 ]/g,'').replace(/\b(the|a)\b/g,'').replace(/\s+/g,'');
+const DECKS=['All years',"'80s and '90s",'2000 and later'];
+const inDeck=(m,d)=>d==1?m.y>=1980&&m.y<2000:d==2?m.y>=2000:true;
+const hints=(n,d)=>{const x=INFO[n]?.f?.length?INFO[n].f:MOV.filter(m=>m.c.includes(n));return[...x.filter(m=>inDeck(m,d)),...x.filter(m=>!inDeck(m,d))].slice(0,4)};
+
+const seeded=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// Shortest chain between two stars, searched breadth first
+function best(a,b,deck,ban=[]){
+  const seen={[a]:null}, used=new Set(ban);let q=[a];
+  while(q.length){const nx=[];for(const p of q)for(const m of MOV){if(used.has(m.t)||!inDeck(m,deck)||!m.c.includes(p))continue;used.add(m.t);
+    for(const c of m.c)if(!(c in seen)){seen[c]={p,m:m.t};if(c===b){const out=[];let k=b;while(seen[k]){out.unshift({m:seen[k].m,p:k});k=seen[k].p}return out}nx.push(c)}}q=nx}
+  return null;
+}
+// Par: 150 simulated casual fans hop between well-known co-stars; par is their average, never the best possible
+const BY=DECKS.map((_,d)=>{const o={};for(const m of MOV)if(inDeck(m,d))for(const p of m.c)(o[p]??=[]).push(m);return o}), parMemo={};
+function parOf(x,y,d){
+  const[a,b]=[x,y].sort(),k=a+b+d;if(k in parMemo)return parMemo[k];const low=best(a,b,d);if(!low)return parMemo[k]=0;
+  const I=BY[d];let h=7,sum=0;for(const c of k)h=Math.imul(h,31)+c.charCodeAt(0)|0;const r=seeded(h),near=new Set(I[b].flatMap(m=>m.c));
+  for(let i=0;i<150;i++){let cur=a,n=1;const seen=new Set([a]);
+    for(;n<7;n++){const c=I[cur].flatMap(m=>m.c);if(c.includes(b)&&r()<SPOT)break;if(c.some(p=>p!==cur&&p!==b&&near.has(p))&&r()<AHEAD){n++;break}
+      const o=c.filter(p=>p!==b&&!seen.has(p)&&I[p].length>4);if(!o.length)continue;let t=o.reduce((q,p)=>q+I[p].length,0)*r();cur=o.find(p=>(t-=I[p].length)<=0)||o[0];seen.add(cur)}
+    sum+=n}
+  return parMemo[k]=Math.min(6,Math.max(low.length+1,Math.round(sum/150)));
+}
+const SPOT=.7,AHEAD=.22;
+const vsPar=(n,p)=>n===p?'on par':Math.abs(n-p)+(n<p?' under par':' over par');
+const parBox=p=>rules.par&&p?`<div class="par"><b>Par ${p}</b><span>An average movie fan needs about ${p}. Do it in ${p-1} or fewer to go under par.</span></div>`:'';
+const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+function draw(faces,deck,r=Math.random,fixed=[]){
+  const pool=f=>f==='blue'?ACTORS:f==='pink'?ACTRESSES:STARS;
+  for(let i=0;i<400;i++){const a=fixed[0]||pick(pool(faces[0]),r),b=fixed[1]||pick(pool(faces[1]),r);if(a===b)continue;const s=best(a,b,deck);if(s&&(s.length>1||i>150))return[a,b]}
+  return['Nicole Kidman','Robin Wright'];
+}
+const rollFaces=()=>[0,0].map(()=>pick(['blue','pink','blank']));
+// Extra links TMDB has confirmed, kept on this device
+const learn=x=>{if(!x||typeof x.t!=='string'||!Array.isArray(x.c)||x.c.length!==2)return;let m=MOV.find(o=>norm(o.t)===norm(x.t)&&(!o.y||!x.y||Math.abs(o.y-x.y)<2));if(!m){m={t:x.t.slice(0,90),y:+x.y||0,c:[]};MOV.push(m)}for(const p of x.c){const n=String(p).slice(0,50);if(!m.c.includes(n))m.c.push(n);if(!PEOPLE.includes(n))PEOPLE.push(n)}};
+const KEEP=store.get('learned',[]);
+/* ---------- TMDB ---------- */
+const tmKey=()=>(window.TMDB_KEY||store.get('key','')||'').trim();
+async function tm(path,q={}){
+  const k=tmKey();if(!k)throw Error('nokey');const u=new URL('https://api.themoviedb.org/3/'+path),o={};
+  for(const[a,b]of Object.entries(q))u.searchParams.set(a,b);
+  if(k.length>40)o.headers={Authorization:'Bearer '+k};else u.searchParams.set('api_key',k); // long read token or short API key
+  const r=await fetch(u,o);if(!r.ok)throw Error(r.status===401?'badkey':'http');return r.json();
+}
+const lastName=s=>norm(s.replace(/ Jr\.?$/,'').split(' ').at(-1));
+const inCast=(cast,t)=>{const n=norm(t),x=cast.find(c=>norm(c.name)===n);if(x)return x.name;const l=cast.filter(c=>lastName(c.name)===n);return l.length===1?l[0].name:null};
+async function referee(title,a,b,year){
+  if(!tmKey())return null;
+  const hits=(await tm('search/movie',{query:title.slice(0,80),include_adult:'false',...(year?{year}:{})})).results.slice(0,6);
+  if(!hits.length)return{film:false};
+  const all=await Promise.all(hits.map(async h=>{const c=(await tm(`movie/${+h.id}/credits`)).cast||[];return{film:true,title:h.title,year:+(h.release_date||'').slice(0,4),p1:!!inCast(c,a),p2name:inCast(c,b)}}));
+  all.forEach(x=>x.p2=!!x.p2name);
+  return all.find(x=>x.p1&&x.p2)||all.find(x=>x.p1)||all.find(x=>norm(x.title)===norm(title))||all[0];
+}
+const INFO=store.get('info',{}), asked=new Set();
+async function info(n){ // photo and four best-known films for a star, cached for 30 days
+  if(!tmKey()||asked.has(n)||INFO[n]&&Date.now()-INFO[n].at<2592e6)return;asked.add(n);
+  try{const p=(await tm('search/person',{query:n,include_adult:'false'})).results.find(x=>norm(x.name)===norm(n));if(!p)return;
+    const c=(await tm(`person/${+p.id}/movie_credits`)).cast||[],f=c.filter(m=>m.release_date).sort((x,y)=>y.vote_count-x.vote_count).slice(0,60).map(m=>({t:m.title,y:+m.release_date.slice(0,4)}));
+    INFO[n]={at:Date.now(),img:/^\/[\w.-]+$/.test(p.profile_path||'')?p.profile_path:'',f};store.set('info',INFO);
+    document.querySelectorAll('.ph').forEach(e=>{if(e.dataset.n===n)e.outerHTML=face(n)})}catch{asked.delete(n)}
+}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const films=n=>n+(n===1?' movie':' movies');
+
+let rules={secs:180,hint:'time',deck:0,blank:'you',par:true,...store.get('rules',{})};
+let G=null, scr='home', tick=0, L=null; // G: the round, L: the live room
+const cmp=(x,y)=>(y.ok-x.ok)||(x.links-y.links)||(x.secs-y.secs);
+
+/* ---------- art ---------- */
+const face=n=>{info(n);const i=INFO[n]?.img;return`<div class="ph" data-n="${esc(n)}">${i?`<img src="https://image.tmdb.org/t/p/w500${i}" alt="${esc(n)}">`:`<span aria-hidden="true">${n.replace(/ Jr\.$/,'').split(' ').map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('')}</span>`}</div>`};
+const card=(n,i,extra='')=>`<div class="card ${isF(n)?'f':'m'}">${face(n)}<div class="cap"><b>${esc(n)}</b>${extra}</div></div>`;
+const die=f=>`<div class="die ${f}" role="img" aria-label="${f} die"><i></i></div>`;
+const chainHTML=(a,c)=>{let p=a;return`<ol class="chain">${c.map(l=>{const h=`<li>${esc(p)} and ${esc(l.p)}<br><b>${esc(l.m)}</b></li>`;p=l.p;return h}).join('')}</ol>`};
+const bar=t=>`<div class="top"><h1>${esc(t)}</h1><button class="quiet" data-do="home">Menu</button></div>`;
+const IC={live:'M8 8h9v24H8zM23 8h9v24h-9zM11 28h3M26 28h3M17 16h6M17 22h6',any:'M7 10h26v23H7zM7 17h26M14 6v7M26 6v7M15 25l4 4 7-7',room:'M12 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM28 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM4 32c0-10 16-10 16 0M20 32c0-10 16-10 16 0'};
+const mb=(k,t,d)=>`<button data-do="menu" data-v="${k}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${IC[k]}"/></svg><span><b>${t}</b><span>${d}</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>`;
+let heroes=[pick(ACTORS),pick(ACTRESSES)];
+
+/* ---------- menus ---------- */
+const MENU={
+ live:['Live multiplayer',[
+  ['race','Same-pair race','Same two stars, same clock. See which star each rival has reached.',1],
+  ['hidden','Hidden chains','You only see how many movies rivals have used.',1],
+  ['tug','Tug of war','Half the room starts from each star.',1],
+  ['block','Block-out','Once someone uses a movie, nobody else can.',1],
+  ['elim','Elimination','Weakest chain each round is out.',1],
+  ['bid','Bidding','Lowest bid has to prove it. Next build.',0],
+  ['coop','Co-op teams','Partners build toward the middle. Next build.',0]]],
+ any:['Play anytime',[
+  ['daily','Daily link','One pair a day. Keep your streak.',1],
+  ['challenge','Challenge a friend','Play a pair, then send a link. Or paste one you were sent.',1],
+  ['ghost','Ghost match','Race one of your own earlier runs.',1],
+  ['turns','Turn-by-turn matches','A best-of-five over days. Next build.',0],
+  ['league','Leagues','Weekly standings with friends. Next build.',0]]],
+ room:['Same room',[
+  ['pass','Pass n play','One phone, same pair for everyone, answers hidden until the end.',1],
+  ['table','Companion','For your real cards: pick the two stars, and the app times and checks.',1],
+  ['party','Party mode','TV shows the cards, phones answer. Next build.',0]]]};
+function pop(title,html){$('#dt').textContent=title;$('#dbody').innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const popMenu=k=>pop(MENU[k][0],MENU[k][1].map(o=>`<button class="opt" data-do="opt" data-v="${o[0]}" ${o[3]?'':'disabled'}><b>${o[1]}</b><span>${o[2]}</span></button>`).join(''));
+const sel=(id,lab,opts,v)=>`<label>${lab}<select id="${id}" data-rule="${id}">${opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(v)?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
+const popRules=()=>pop('House rules',
+ sel('secs','Timer',[[60,'1 minute'],[120,'2 minutes'],[180,'3 minutes'],[300,'5 minutes']],rules.secs)+
+ sel('hint','Looking at a card\u2019s four hints',[['free','Free'],['time','Adds 15 seconds'],['link','Adds 1 movie']],rules.hint)+
+ sel('blank','When a die lands blank',[['you','The roller chooses the star'],['rival','A rival chooses the star'],['any','The deck decides']],rules.blank)+
+ sel('deck','Movie deck',DECKS.map((d,i)=>[i,d]),rules.deck)+
+ sel('par','Show par (what an average fan needs)',[[true,'Yes'],[false,'No']],rules.par)+
+ `<p class="mute">Daily link always uses 3 minutes, 15-second hints and all years, so scores compare.</p><button class="go" data-do="close">Done</button>`);
+const popHow=()=>pop('How to play',`<p>Two dice pick two stars: blue flips an actor, pink an actress, blank is a choice.</p><p>Connect them through shared movies before time runs out. Nicole Kidman was in <b>Days of Thunder</b> with Cary Elwes, and he was in <b>The Princess Bride</b> with Robin Wright. That is two movies.</p><p>Fewest movies wins. Time breaks a tie.</p><p><b>Par</b> is the number of movies an average fan would need for that pair, estimated from how well connected the two stars are. It is never the shortest possible, so you can always beat it.</p><p class="mute">This version knows ${MOV.length} movies and ${PEOPLE.length} people, with main casts only. If you name something it lacks, TMDB checks it and the clock pauses. In Same room games the table can also overrule it.</p><button class="go" data-do="close">Got it</button>`);
+const starSel=(id,v)=>`<select id="${id}" aria-label="Choose a star"><option value="">Choose a star</option><optgroup label="Actors">${ACTORS.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</optgroup><optgroup label="Actresses">${ACTRESSES.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</optgroup></select>`;
+
+function option(v){
+  if(MENU.live[1].some(o=>o[0]===v))return popLive(v);
+  if(v==='daily'){const d=store.get('daily',{});if(d.date===today())return pop('Daily link',`<p class="big" style="font-size:32px">${esc(d.text)}</p><p>Streak: ${d.streak} ${d.streak===1?'day':'days'}. A new pair arrives at midnight.</p><button class="go" data-do="copy" data-v="${esc(d.share)}">Copy result</button>`);
+    dlg.close();const pr=draw(['blank','blank'],0,seeded(+today().replaceAll('-','')));return ready({mode:'daily',pair:pr,rules:{...rules,secs:180,hint:'time',deck:0},players:[{name:'You'}]})}
+  if(v==='challenge')return pop('Challenge a friend',`<button class="go" data-do="newch">Set a new challenge</button><label>Or paste a challenge link<input id="code" autocomplete="off" placeholder="LK-..."></label><p class="msg" id="cm"></p><button data-do="usecode">Play this challenge</button>`);
+  if(v==='ghost'){const r=store.get('runs',[]);return pop('Ghost match',r.length?r.map((x,i)=>`<button class="opt" data-do="ghost" data-v="${i}"><b>${esc(x.a)} to ${esc(x.b)}</b><span>${films(x.links)} in ${mmss(x.secs)}</span></button>`).join(''):`<p>Finish any solo round and it is saved here to race against.</p><button class="go" data-do="solo">Roll the dice</button>`)}
+  if(v==='pass'){const n=store.get('names',['Player 1','Player 2']);return pop('Pass n play',`<div class="names"><p class="mute" style="margin-bottom:8px">Two to six players. Leave a box empty to skip it.</p>${[0,1,2,3,4,5].map(i=>`<input id="n${i}" maxlength="16" aria-label="Player ${i+1}" placeholder="Player ${i+1}" value="${esc(n[i]||'')}">`).join('')}</div><p class="msg" id="cm"></p><button class="go" data-do="pass">Roll the dice</button>`)}
+  if(v==='table')return pop('Companion',`<p>Flip your cards, then choose the same two stars here.</p><label>First card${starSel('t0')}</label><label>Second card${starSel('t1')}</label><p class="msg" id="cm"></p><button class="go" data-do="table">Start the round</button>`);
+}
+
+function popDb(note=''){pop('Movie database',`<p>${window.TMDB_KEY?'TMDB is connected for everyone who opens this site.':tmKey()?'TMDB is connected on this device only.':'TMDB is not connected, so the game uses its built-in list of 752 movies and shows initials in place of photos.'}</p>${window.TMDB_KEY?'':`<label>TMDB API key, for this device<input id="key" type="password" autocomplete="off"></label><button data-do="key">Save and test</button><p class="mute">To connect it for everyone, put the key in config.js.</p>`}<p class="msg" id="cm">${note}</p><p class="mute"><img src="tmdb.svg" alt="" style="height:18px;display:block;margin-bottom:8px" onerror="this.remove()">This product uses the <a href="https://www.themoviedb.org" style="color:inherit">TMDB</a> API but is not endorsed or certified by TMDB.</p><button class="go" data-do="close">Done</button>`)}
+
+/* ---------- rounds ---------- */
+function ready(g){G={turn:0,scores:{},faces:null,...g};setPar();go(G.players.length>1?'hand':'ready')}
+const setPar=()=>{G.low=best(...G.pair,G.rules.deck);G.par=G.low?parOf(...G.pair,G.rules.deck):0};
+function newRoll(g){const faces=rollFaces();G={turn:0,scores:{},...g,faces,pair:null,fix:[null,null]};
+  const base=draw(faces,g.rules.deck);G.pair=base;G.need=faces.map(f=>f==='blank'&&(g.rules.blank==='you'||g.rules.blank==='rival'&&g.players.length>1));go('roll')}
+function play(){const[a]=G.pair;G.chain=[];G.at=a;G.hint=[0,0];G.t0=Date.now();G.hold=0;G.done=false;go('play');$('#mv')?.focus()}
+const used=()=>((G.hold||Date.now())-G.t0)/1000;
+function finish(ok){
+  if(G.done)return;G.done=true;const h=G.hint[0]+G.hint[1],hr=G.rules.hint,pen={l:hr==='link'?h:0,s:hr==='time'?h*15:0};
+  const run={ok,links:G.chain.length+pen.l,secs:Math.round(Math.min(used(),G.rules.secs))+pen.s,chain:G.chain,pen};
+  G.players[G.turn].run=run;
+  if(G.mode==='live')return liveDone(run);
+  if(G.mode!=='pass'&&ok&&G.mode!=='table'&&G.chain.every(l=>!l.house)){const r=store.get('runs',[]);r.unshift({a:G.pair[0],b:G.pair[1],links:run.links,secs:run.secs,pen,t:G.chain.map(l=>l.t),rules:G.rules});store.set('runs',r.slice(0,10))}
+  if(G.mode==='daily'){const o=store.get('daily',{}),y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+    const streak=ok?(o.date===ys?o.streak:0)+1:0,text=ok?`${films(run.links)}, ${vsPar(run.links,G.par)}, in ${mmss(run.secs)}`:'Out of time';
+    store.set('daily',{date:today(),streak,text,share:`Link-em ${today()}: ${G.pair.join(' to ')}. ${text}. Par ${G.par}.`})}
+  if(G.turn<G.players.length-1){G.turn++;go('hand')}else{
+    if(G.mode==='pass'){const s=[...G.players].sort((x,y)=>cmp(x.run,y.run));if(s[0].run.ok)G.scores[s[0].name]=(G.scores[s[0].name]||0)+1}
+    go('result')}
+}
+const codeOf=r=>['LK',STARS.indexOf(G.pair[0]),STARS.indexOf(G.pair[1]),G.rules.deck,G.rules.secs,['free','time','link'].indexOf(G.rules.hint),r.pen.l,r.pen.s,...(r.ok?G.chain.map(l=>Math.round(l.t)):['x'])].join('-');
+const site=()=>location.href.split('#')[0];
+function readCode(s){const p=s.trim().split('#').pop().toUpperCase().split('-');if(p[0]!=='LK'||p.length<9)return;const n=p.slice(1).map(x=>x==='X'?'x':+x);if(n.some(x=>x!=='x'&&!Number.isInteger(x)))return;
+  const[a,b,d,secs,h,pl,ps,...t]=n;if(!STARS[a]||!STARS[b]||a===b||!DECKS[d]||![60,120,180,300].includes(secs)||!['free','time','link'][h]||!best(STARS[a],STARS[b],d))return;
+  const ok=t[0]!=='x';return{mode:'challenge',pair:[STARS[a],STARS[b]],rules:{...rules,deck:d,secs,hint:['free','time','link'][h]},players:[{name:'You'}],ghost:{name:'Your friend',ok,t:ok?t:[],links:t.length+pl,secs:ok?t.at(-1)+ps:secs}}}
+
+let busy=false;
+async function tryLink(house){
+  if(busy)return;const raw=$('#mv').value.trim(),yr=+(raw.match(/\((\d{4})\)$/)?.[1]||0),mt=raw.replace(/\s*\(\d{4}\)$/,''),pt=$('#co').value.trim(),say=(t,h)=>{$('#msg').textContent=t;$('#house').hidden=!(h&&(G.mode==='pass'||G.mode==='table'))};
+  if(!mt||!pt)return say(mt?'Now add the co-star.':'Name a movie first.');
+  const near=(x,y)=>!x.y||!y||Math.abs(x.y-y)<2;let m=MOV.find(x=>norm(x.t)===norm(mt)&&near(x,yr));const b=G.pair[1];
+  const last=s=>norm(s.replace(/ Jr\.$/,'').split(' ').at(-1));
+  let p=PEOPLE.find(x=>norm(x)===norm(pt));
+  if(!p&&m){const c=m.c.filter(x=>last(x)===norm(pt));if(c.length===1)p=c[0]}
+  if(p===G.at||norm(pt)===norm(G.at))return say(`You are already on ${G.at}. Name someone else.`);
+  if(G.chain.some(l=>norm(l.m)===norm(mt)))return say('You already used that movie.');
+  const off=!m||!p||(inDeck(m,G.rules.deck)&&!(m.c.includes(G.at)&&m.c.includes(p)));
+  if(!house&&off&&tmKey()){
+    const g=G,n=G.chain.length,t=Date.now();busy=true;G.hold=t;say('Not in the library, so TMDB is checking. Your clock is paused.');let v=null;
+    try{v=await wait(referee(mt,G.at,pt,yr),15000)}catch{}
+    busy=false;if(G!==g||g.done)return;G.t0+=Date.now()-t;G.hold=0;if(G.chain.length!==n)return;
+    if(v?.film&&v.p1&&v.p2&&v.title&&v.p2name){
+      const nm=PEOPLE.find(x=>norm(x)===norm(String(v.p2name)))||String(v.p2name),x={t:String(v.title),y:+v.year||0,c:[G.at,nm]};
+      if(norm(nm)===norm(G.at))return say('Name a different co-star.');
+      learn(x);KEEP.push(x);store.set('learned',KEEP.slice(-400));
+      m=MOV.find(o=>norm(o.t)===norm(x.t)&&near(o,x.y));p=nm;
+      if(G.chain.some(l=>norm(l.m)===norm(m.t)))return say('You already used that movie.');
+    }else return say(!v?'TMDB could not be reached. Try that again.':!v.film?`TMDB has no movie called ${mt}.`:!v.p1?`TMDB does not list ${G.at} in ${v.title}.`:`TMDB does not list ${pt} in ${v.title}.`,1);
+  }
+  if(!house){
+    if(!m)return say(`${mt} is not in this library yet.`,1);
+    if(!inDeck(m,G.rules.deck))return say(`${m.t} (${m.y}) is outside this deck: ${DECKS[G.rules.deck]}.`);
+    if(!m.c.includes(G.at))return say(`${G.at} is not in our cast list for ${m.t}.`,1);
+    if(!p||!m.c.includes(p))return say(`${p||pt} is not in our cast list for ${m.t}.`,1);
+  }
+  if(G.mode==='live'&&L.room.mode==='block'&&L.players.some(q=>q.id!==L.me&&q.round===L.room.round&&(q.chain||[]).some(l=>l.m===m.t)))return say(`${m.t} is blocked. A rival used it first.`);
+  G.chain.push({m:m?m.t:mt,p:p||pt,t:used(),...(house?{house:1}:{})});G.at=p||pt;
+  if(G.at===b)return finish(true);
+  if(G.mode==='live')push();
+  go('play');$('#mv').focus();
+}
+
+/* ---------- live rooms ---------- */
+let db=null, me=null;
+const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+const PRE='linkem-room-v1-';
+const needPeer=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';e.onload=y;e.onerror=()=>n(Error('net'));document.head.append(e)});
+// Everything that arrives from another phone is rebuilt field by field before use
+const str=(v,n)=>String(v??'').slice(0,n), num=v=>Math.max(0,Math.min(99999,Math.floor(+v)||0));
+const cleanP=p=>({name:str(p.name,16),round:num(p.round),n:num(p.n),at:str(p.at,60),chain:(Array.isArray(p.chain)?p.chain:[]).slice(0,40).map(l=>({m:str(l?.m,90),p:str(l?.p,60)})),done:!!p.done,ok:!!p.ok,links:num(p.links),secs:num(p.secs)});
+const cleanR=r=>({host:str(r.host,40),mode:['race','hidden','tug','block','elim'].includes(r.mode)?r.mode:'race',phase:['lobby','play','over'].includes(r.phase)?r.phase:'lobby',round:num(r.round),out:(Array.isArray(r.out)?r.out:[]).slice(0,50).map(x=>str(x,40)),winner:str(r.winner,16),
+  faces:[0,1].map(i=>['blue','pink','blank'].includes(r.faces?.[i])?r.faces[i]:'blank'),pair:[0,1].map(i=>STARS.includes(r.pair?.[i])?r.pair[i]:STARS[i]),
+  rules:{secs:[60,120,180,300].includes(r.rules?.secs)?r.rules.secs:180,hint:['free','time','link'].includes(r.rules?.hint)?r.rules.hint:'time',deck:[0,1,2].includes(r.rules?.deck)?r.rules.deck:0,par:r.rules?.par!==false}});
+// The host's phone holds the room; every other phone sends its own player record and gets the whole room back
+async function open(code,host){
+  await needPeer();try{me=sessionStorage.getItem('linkem-me')}catch{}me||=Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('linkem-me',me)}catch{}
+  let data={},link=null;const subs=new Set(),conns=new Map(),fire=()=>subs.forEach(f=>f());
+  const peer=host?new Peer(PRE+code):new Peer(),send=()=>conns.forEach(c=>c.open&&c.send({data}));
+  await new Promise((y,n)=>{const t=setTimeout(()=>n(Error('net')),12000);
+    peer.on('error',e=>{clearTimeout(t);n(Error(e.type==='peer-unavailable'?'noroom':e.type==='unavailable-id'?'taken':'net'))});
+    peer.on('open',()=>{if(host){clearTimeout(t);y();return}link=peer.connect(PRE+code,{reliable:true,metadata:{id:me}});
+      link.on('data',d=>{if(d?.data&&typeof d.data==='object'){data=d.data;fire();clearTimeout(t);y()}});
+      link.on('close',()=>{if(L?.code===code){D.home();pop('Room closed','<p>The connection to the host ended. If their game is still open, join again with the same code.</p><button class="go" data-do="close">OK</button>')}})})
+  }).catch(e=>{peer.destroy();throw e});
+  if(host){peer.on('connection',c=>{const id=str(c.metadata?.id,40),path=`rooms/${code}/players/${id}`;if(!/^\w+$/.test(id)||id===me){c.close();return}
+      c.on('open',()=>{conns.set(id,c);c.send({data})});c.on('data',d=>{if(d?.p&&conns.get(id)===c){data={...data,[path]:cleanP(d.p)};send();fire()}});
+      c.on('close',()=>{if(conns.get(id)!==c)return;conns.delete(id);const{[path]:gone,...rest}=data;data=rest;send();fire()})});
+    peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()})}
+  const snap=(p,v)=>({id:p.split('/').pop(),exists:!!v,data:()=>v}),clean=(p,v)=>v&&(p.split('/').length===2?cleanR(v):cleanP(v));
+  const sub=(get,f)=>{let old;const g=()=>{const v=get(),j=JSON.stringify(v);if(j!==old){old=j;f(v)}};subs.add(g);setTimeout(g);return()=>subs.delete(g)};
+  return{close:()=>{subs.clear();peer.destroy()},
+    doc:p=>({get:async()=>snap(p,clean(p,data[p])),set:async v=>{if(host){data={...data,[p]:v};send();fire()}else link.send({p:v})},onSnapshot:f=>sub(()=>clean(p,data[p]),v=>f(snap(p,v)))}),
+    collection:p=>({onSnapshot:f=>sub(()=>Object.keys(data).filter(k=>k.startsWith(p+'/')).slice(0,20).map(k=>[k,cleanP(data[k])]),l=>f({docs:l.map(([k,v])=>snap(k,v))}))})};
+}
+const popLive=v=>pop(MENU.live[1].find(o=>o[0]===v)[1],`<label>Your name<input id="ln" maxlength="16" value="${esc(store.get('name',''))}"></label><button class="go" data-do="host" data-v="${v}">Open a room</button><label>Or join with a room code<input id="rc" maxlength="4" autocomplete="off" autocapitalize="characters"></label><p class="msg" id="cm"></p><button data-do="join">Join room</button><p class="mute">The host picks the game type and needs to keep the game open. Blank dice are drawn by the deck.</p>`);
+const ERR={noroom:'No open room has that code.',taken:'That code is taken. Try again.',net:'Could not connect. Check your internet, or try another network: some work and school Wi-Fi blocks phone-to-phone games.'};
+async function enter(code,mode){
+  const name=$('#ln').value.trim(),m=$('#cm');if(!name){m.textContent='Add your name first.';return}store.set('name',name);m.textContent='Connecting...';
+  try{leave();db=await open(code,!!mode);
+    if(mode)await db.doc('rooms/'+code).set({host:me,mode,phase:'lobby',round:0,out:[],rules});
+    await join(code,name);dlg.close();
+  }catch(e){leave();m.textContent=ERR[e.message]||ERR.net}
+}
+async function join(code,name){
+  const mine={name,round:0,n:0,at:'',chain:[],done:false,ok:false,links:0,secs:0};
+  await db.doc(`rooms/${code}/players/${me}`).set(mine);
+  L={code,me,room:null,players:[],mine,un:[],busy:false};const l=L;
+  l.un.push(db.doc('rooms/'+code).onSnapshot(s=>{if(L!==l||!s.exists)return;const old=l.room;l.room=s.data();if(l.room.phase==='play'&&l.room.round!==(old?.round??0)&&!l.room.out.includes(me))liveStart();else if(scr!=='play'&&scr!=='count')go('lobby')},()=>{}));
+  l.un.push(db.collection(`rooms/${code}/players`).onSnapshot(s=>{if(L!==l)return;l.players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1);if(scr==='lobby')go('lobby');else rivals()},()=>{}));
+}
+function leave(){L?.un.forEach(f=>{try{f()}catch{}});L=null;db?.close();db=null}
+async function push(){const l=L;if(!l)return;l.mine={...l.mine,round:l.room.round,n:G.chain.length,at:G.at,chain:G.chain.map(({m,p})=>({m,p}))};l.dirty=true;if(l.busy)return;l.busy=true;
+  while(l.dirty){l.dirty=false;try{await db.doc(`rooms/${l.code}/players/${me}`).set(l.mine)}catch{l.err=true}}l.busy=false}
+function liveStart(){const r=L.room,i=L.players.findIndex(p=>p.id===me);let pair=[...r.pair];if(r.mode==='tug'&&i%2===1)pair.reverse();
+  dlg.close();G={mode:'live',rules:r.rules,pair,players:[{name:L.mine.name}],turn:0,scores:{},faces:r.faces,chain:[]};setPar();
+  L.mine={...L.mine,done:false,ok:false,links:0,secs:0};G.at=pair[0];push();go('count');let n=3;const id=setInterval(()=>{if(scr!=='count')return clearInterval(id);if(--n<=0){clearInterval(id);play()}else $('#cd').textContent=n},1000)}
+function liveDone(run){L.mine={...L.mine,done:true,ok:run.ok,links:run.links,secs:run.secs};push();go('lobby')}
+const board=()=>L.players.filter(p=>L.room.round&&p.round===L.room.round&&!L.room.out.includes(p.id)).sort((a,b)=>(b.done-a.done)||cmp(a,b));
+async function next(){const r=L.room,b=board();let out=r.out||[];if(r.mode==='elim'&&r.round&&b.length>1)out=[...out,b.filter(p=>p.done).at(-1)?.id].filter(Boolean);
+  const alive=L.players.filter(p=>!out.includes(p.id));if(r.mode==='elim'&&r.round&&alive.length<2){await db.doc('rooms/'+L.code).set({...r,out,phase:'over',winner:alive[0]?.name||''});return}
+  const faces=rollFaces();await db.doc('rooms/'+L.code).set({...r,out,phase:'play',faces,pair:draw(faces,r.rules.deck),round:r.round+1})}
+function rivals(){const e=$('#rivals');if(!e||!L?.room)return;const hid=L.room.mode==='hidden';e.innerHTML=L.players.filter(p=>p.id!==me&&p.round===L.room.round).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.done?(p.ok?'Finished':'Out of time'):hid||!p.at?'Linking':'On '+esc(p.at)}</td><td>${films(+p.n||0)}</td></tr>`).join('')}
+
+/* ---------- screens ---------- */
+const V={
+ home:()=>`<div class="hero"><h1>Link-em</h1><div class="stage">${card(heroes[0])}<div class="dice">${die('blue')}${die('pink')}</div>${card(heroes[1])}</div></div>
+ <button class="go" data-do="solo">Roll the dice</button><div class="menu">${mb('live','Live multiplayer','Race friends on their own phones')}${mb('any','Play anytime','Daily link, challenges and ghosts')}${mb('room','Same room','Pass n play, or use your real cards')}</div><div class="row" style="margin-top:16px"><button data-do="rules">House rules</button><button data-do="how">How to play</button><button data-do="db">Movie database</button></div><p class="mute" style="margin-top:16px;font-size:13px">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`,
+ roll:()=>{const who=G.rules.blank==='rival'&&G.players.length>1?'A rival chooses this star':'You choose this star';
+  return`${bar('The roll')}<div class="stage ${G.fix.some(Boolean)?'':'roll'}"><div class="dice" style="flex-direction:row">${G.faces.map(die).join('')}</div></div><div class="duo">${[0,1].map(i=>G.need[i]&&!G.fix[i]?`<div class="card any"><div class="cap"><b>Blank</b><label>${who}${starSel('pick'+i)}</label></div></div>`:card(G.fix[i]||G.pair[i],i)).join('')}</div><div class="panel">${[0,1].some(i=>G.need[i]&&!G.fix[i])?'':parBox(parOf(...[0,1].map(i=>G.fix[i]||G.pair[i]),G.rules.deck))}<p class="msg" id="msg"></p><button class="go" data-do="lock" ${[0,1].some(i=>G.need[i]&&!G.fix[i])?'disabled':''}>${G.players.length>1?'Lock in this pair':'Start the '+mmss(G.rules.secs)+' clock'}</button><button data-do="reroll">Roll again</button></div>`},
+ ready:()=>`${bar(G.mode==='daily'?'Daily link':G.mode==='ghost'?'Ghost match':G.mode==='challenge'?'Challenge':'Ready')}<div class="duo">${G.pair.map(card).join('')}</div><div class="panel">${G.ghost?`<p>${esc(G.ghost.name)}: ${G.ghost.ok?`${films(G.ghost.links)} in ${mmss(G.ghost.secs)}`:'ran out of time'}. Beat that.</p>`:''}${parBox(G.par)}<button class="go" data-do="play">Start the ${mmss(G.rules.secs)} clock</button></div>`,
+ hand:()=>`${bar('Pass the phone')}<div class="panel"><h2>${esc(G.players[G.turn].name)}, you are up</h2>${parBox(G.par)}<p>Everyone else look away. The clock starts when you tap.</p><button class="go" data-do="play">Start the ${mmss(G.rules.secs)} clock</button></div>`,
+ count:()=>`${bar('Room '+L.code)}<div class="duo">${G.pair.map(card).join('')}</div><div class="panel" style="text-align:center">${parBox(G.par)}<p class="big" id="cd" style="font-size:90px">3</p></div>`,
+ play:()=>`<div class="top"><div class="clock" id="clock">${mmss(G.rules.secs)}</div><div>${G.rules.par&&G.par?`<b>Par ${G.par}</b> &nbsp;`:''}<b>${films(G.chain.length)}</b></div><button class="quiet" data-do="quit">Give up</button></div><div class="bar"><i id="left"></i></div>
+ <div class="duo play">${G.pair.map((n,i)=>card(n,i,G.hint[i]?`<ul>${hints(n,G.rules.deck).map(m=>`<li>${esc(m.t)}</li>`).join('')}</ul>`:`<button data-do="hint" data-v="${i}">Hints${G.rules.hint==='time'?' (+15 s)':G.rules.hint==='link'?' (+1 movie)':''}</button>`)).join('')}</div>
+ <form class="panel" id="form"><h3>${esc(G.at)} was in</h3><label>Movie<input id="mv" autocomplete="off" enterkeyhint="next"></label><div class="sug" id="s1"></div><label>With<input id="co" autocomplete="off" enterkeyhint="go"></label><div class="sug" id="s2"></div><p class="msg" id="msg" role="status"></p><button type="button" id="house" data-do="house" hidden>The table allows it</button><button class="go">Link em</button>${G.chain.length?`${chainHTML(G.pair[0],G.chain)}<button type="button" data-do="undo">Undo last link</button>`:''}</form>
+ ${G.mode==='live'?`<div class="panel"><table><tbody id="rivals"></tbody></table></div>`:G.ghost?`<div class="panel"><p id="gh"></p></div>`:''}`,
+ result:()=>{const rows=[...G.players.map(p=>({name:p.name,...p.run})),...(G.ghost?[G.ghost]:[])].sort(cmp),top=rows[0],solo=rows.length===1,r=G.players[0].run,par=G.par;
+  const head=solo?(r.ok?`${films(r.links)}${par?', '+vsPar(r.links,par):''}`:'Out of time'):top.ok?(rows[1]&&cmp(top,rows[1])===0?'Dead heat':`${top.name==='You'?'You win':top.name+' wins'}`):'Nobody made it';
+  return`${bar('Results')}<div class="panel"><h2>${esc(head)}</h2><p>${esc(G.pair[0])} to ${esc(G.pair[1])}${par?`. Par is ${par}`:''}.</p><table><tr><th>Player</th><th>Movies</th><th>Time</th>${G.mode==='pass'?'<th>Wins</th>':''}</tr>${rows.map((x,i)=>`<tr class="${i?'':'win'}"><td>${esc(x.name)}</td><td>${x.ok?x.links:'None'}</td><td>${mmss(x.secs)}</td>${G.mode==='pass'?`<td>${G.scores[x.name]||0}</td>`:''}</tr>`).join('')}</table>
+  ${G.mode==='pass'?`<button class="go" data-do="again">Next round</button>`:G.mode==='daily'?`<button class="go" data-do="copy" data-v="${esc(store.get('daily',{}).share)}">Copy result</button>`:G.mode==='table'?`<button class="go" data-do="opt" data-v="table">Next two cards</button>`:`<button class="go" data-do="solo">Roll again</button>`}
+  ${G.mode==='challenge'||G.mode==='solo'?`<button data-do="copy" data-v="${esc(site()+'#'+codeOf(r))}">Copy challenge link</button><p class="mute">Your friend opens it and plays the same pair. It carries your time, never your movies.</p>`:''}</div>
+  ${G.players.filter(p=>p.run.chain.length).map(p=>`<div class="panel"><h3>${G.players.length>1?esc(p.name)+'\u2019s chain':'Your chain'}</h3>${chainHTML(G.pair[0],p.run.chain)}</div>`).join('')}
+  ${G.low?`<div class="panel"><h3>The shortest we found: ${films(G.low.length)}</h3>${chainHTML(G.pair[0],G.low)}</div>`:''}`},
+ lobby:()=>{const r=L.room,b=board(),host=r?.host===me;if(!r)return bar('Room '+L.code);const m=MENU.live[1].find(o=>o[0]===r.mode),busy=b.some(p=>!p.done);
+  return`${bar(m[1])}<div class="panel"><p>Room code</p><div class="code">${esc(L.code)}</div><button data-do="copy" data-v="${esc(site()+'#room-'+L.code)}">Copy invite link</button><p class="mute">${m[2]}</p>
+  ${r.phase==='over'?`<h2>${esc(r.winner)} wins it all</h2>`:''}${b.length?`<h3>Round ${r.round}: ${esc(r.pair.join(' to '))}</h3><p>Par ${parOf(...r.pair,r.rules.deck)}</p><table><tr><th>Player</th><th>Movies</th><th>Time</th></tr>${b.map((p,i)=>`<tr class="${!i&&p.ok&&!busy?'win':''}"><td>${esc(p.name)}</td><td>${p.done?(p.ok?p.links:'None'):'Playing'}</td><td>${p.done?mmss(+p.secs||0):''}</td></tr>`).join('')}</table>`:''}
+  <h3>In the room</h3><p>${L.players.map(p=>esc(p.name)+(r.out.includes(p.id)?' (out)':'')).join(', ')}</p>
+  ${host&&r.phase!=='over'?`<button class="go" data-do="next" ${L.players.length<2?'disabled':''}>${L.players.length<2?'Waiting for a second player':r.round?(busy?'Skip ahead to next round':'Next round'):'Roll the dice'}</button>`:r.phase!=='over'?'<p>The host starts each round.</p>':''}</div>
+  ${!busy&&b.length?b.filter(p=>p.chain?.length).map(p=>{const pr=[...r.pair];if(r.mode==='tug'&&L.players.findIndex(x=>x.id===p.id)%2===1)pr.reverse();return`<div class="panel"><h3>${esc(p.name)}\u2019s chain</h3>${chainHTML(pr[0],p.chain)}</div>`}).join(''):''}`}
+};
+function go(s){clearInterval(tick);const top=s!==scr;scr=s;app.innerHTML=V[s]();if(top)scrollTo(0,0);if(s==='play'){rivals();clockTick();tick=setInterval(clockTick,250)}}
+function clockTick(){if(G.hold)return;const left=G.rules.secs-used();if(left<=0){finish(false);return}const c=$('#clock');c.textContent=mmss(Math.ceil(left));c.classList.toggle('low',left<=20);$('#left').style.width=left/G.rules.secs*100+'%';
+  if(G.ghost){const n=G.ghost.t.filter(t=>t<=used()).length;$('#gh').textContent=`${G.ghost.name}: ${n===G.ghost.t.length&&G.ghost.ok?'finished with '+films(G.ghost.links):films(n)+' so far'}`}}
+
+const D={
+ db(){popDb()},async key(){const k=$('#key').value.trim();store.set('key',k);try{await tm('search/person',{query:'Tom Hanks'});asked.clear();popDb();go(scr)}catch(e){store.set('key','');$('#cm').textContent=e.message==='badkey'?'TMDB did not accept that key.':'TMDB could not be reached. Try again.'}},
+ home(){clearInterval(tick);leave();G=null;go('home')},menu:popMenu,opt:v=>option(v),rules:popRules,how:popHow,close(){dlg.close()},
+ solo(){dlg.close();newRoll({mode:'solo',rules:{...rules},players:[{name:'You'}]})},
+ newch(){dlg.close();newRoll({mode:'challenge',rules:{...rules},players:[{name:'You'}]})},
+ usecode(){const g=readCode($('#code').value);if(!g){$('#cm').textContent='That link does not look right. Check it and try again.';return}dlg.close();ready(g)},
+ ghost(v){const x=store.get('runs',[])[v];dlg.close();ready({mode:'ghost',pair:[x.a,x.b],rules:x.rules,players:[{name:'You'}],ghost:{name:'Your ghost',ok:true,t:x.t,links:x.links,secs:x.secs}})},
+ pass(){const n=[0,1,2,3,4,5].map(i=>$('#n'+i).value.trim()).filter(Boolean);if(n.length<2||new Set(n).size<n.length){$('#cm').textContent=n.length<2?'Add at least two players.':'Give each player a different name.';return}store.set('names',n);dlg.close();newRoll({mode:'pass',rules:{...rules},players:n.map(name=>({name}))})},
+ table(){const a=$('#t0').value,b=$('#t1').value;if(!a||!b||a===b){$('#cm').textContent='Choose two different stars.';return}dlg.close();ready({mode:'table',pair:[a,b],rules:{...rules},players:[{name:'You'}]})},
+ again(){const p=G.players.map(x=>({name:x.name}));p.push(p.shift());newRoll({mode:'pass',rules:G.rules,players:p,scores:G.scores})},
+ reroll(){newRoll({mode:G.mode,rules:G.rules,players:G.players,scores:G.scores})},
+ lock(){G.pair=[0,1].map(i=>G.fix[i]||G.pair[i]);setPar();if(!G.low||G.pair[0]===G.pair[1]){$('#msg').textContent='Those two do not connect in this deck. Roll again.';return}G.players.length>1?go('hand'):play()},
+ play,hint(v){const a=$('#mv').value,b=$('#co').value;G.hint[v]=1;go('play');$('#mv').value=a;$('#co').value=b},undo(){G.chain.pop();G.at=G.chain.at(-1)?.p||G.pair[0];if(G.mode==='live')push();go('play')},
+ quit(){finish(false)},house(){tryLink(true)},
+ host(v){enter(Array.from({length:4},()=>pick([...'ABCDEFGHJKLMNPQRSTUVWXYZ'])).join(''),v)},join(){const c=$('#rc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('#cm').textContent='Room codes are four letters.';return}enter(c)},
+ async next(v,e){e.disabled=true;try{await next()}catch{e.disabled=false}},
+ async copy(v,e){try{await navigator.clipboard.writeText(v);e.textContent='Copied'}catch{e.insertAdjacentHTML('afterend',`<p class="code" style="font-size:20px;user-select:all">${esc(v)}</p>`)}}
+};
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(s){typing++;const f=$('#'+s.dataset.sug);f.value=s.textContent;s.parentNode.innerHTML='';if(f.id==='mv')$('#co').focus();return}
+  const b=e.target.closest('[data-do]');if(b)D[b.dataset.do](b.dataset.v,b)});
+$('#dx').addEventListener('click',()=>dlg.close());
+document.addEventListener('change',e=>{const r=e.target.dataset.rule;if(r){const v=e.target.value;rules[r]=r==='secs'||r==='deck'?+v:r==='par'?v==='true':v;store.set('rules',rules)}
+  if(e.target.id?.startsWith('pick')&&e.target.value){const i=+e.target.id[4];if(e.target.value===(G.fix[1-i]||(!G.need[1-i]&&G.pair[1-i]))){$('#msg').textContent='Pick a different star from the other card.';return}G.fix[i]=e.target.value;
+    // keep the other auto-drawn card from clashing
+    go('roll')}});
+let typing=0;
+document.addEventListener('input',e=>{const id=e.target.id;if(id!=='mv'&&id!=='co')return;const val=e.target.value.trim(),q=norm(val),mine=++typing,pool=id==='mv'?MOV.map(m=>m.t+(m.y?` (${m.y})`:'')):PEOPLE;
+  const show=l=>{const box=$(id==='mv'?'#s1':'#s2');if(box)box.innerHTML=[...new Set(l)].slice(0,5).map(t=>`<button type="button" data-sug="${id}">${esc(t)}</button>`).join('')};
+  const hit=q.length<3?[]:pool.filter(t=>norm(t).includes(q)).sort((a,b)=>norm(a).indexOf(q)-norm(b).indexOf(q)||a.length-b.length).slice(0,4);show(hit);
+  if(q.length>2&&tmKey())setTimeout(async()=>{if(mine!==typing)return;try{const r=(await tm(id==='mv'?'search/movie':'search/person',{query:val,include_adult:'false'})).results.slice(0,5).map(x=>id==='mv'?x.title+(x.release_date?` (${x.release_date.slice(0,4)})`:''):x.name);
+    if(mine===typing)show([...hit.slice(0,2),...r])}catch{}},280)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='form')tryLink(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mv'&&!$('#co').value){e.preventDefault();$('#co').focus()}});
+
+KEEP.forEach(learn);go('home');
+function openHash(){const h=location.hash.slice(1);if(!h)return;history.replaceState(null,'',site());
+  if(/^room-[a-z]{4}$/i.test(h)){popLive('race');$('#dt').textContent='Join a room';$('#rc').value=h.slice(5).toUpperCase();return}
+  const g=readCode(h);if(g){dlg.close();ready(g)}}
+openHash();addEventListener('hashchange',openHash);
+}
+</script>
+</body></html>
